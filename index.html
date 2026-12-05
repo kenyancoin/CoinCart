@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
       background-color: #070b14; color: #f8fafc; min-height: 100vh;
-      padding: 24px 14px 70px; display: flex; justify-content: center;
+      padding: 24px 14px 100px; display: flex; justify-content: center;
       position: relative; overflow-x: hidden;
     }
     .bg-photo {
@@ -122,7 +122,10 @@
     .link-title { font-size: 0.78rem; color: #fbbf24; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
     .link-url { word-break: break-all; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 11px; }
     .link-actions { display: flex; gap: 8px; }
-    .link-actions button, .link-actions a { flex: 1; text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 800; }
+    .link-actions button, .link-actions a {
+      flex: 1; text-align: center; text-decoration: none; padding: 10px;
+      border-radius: 10px; font-size: 0.86rem; font-weight: 800;
+    }
 
     .prod-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
     .prod-item { display: flex; align-items: center; gap: 12px; background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px; border-radius: 13px; }
@@ -134,7 +137,6 @@
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .switch-btn { background: none; border: none; color: #94a3b8; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
 
-    /* Upgrade Modal */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-bg.open { display: flex; }
     .modal {
@@ -155,7 +157,61 @@
     .impact-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2)); border: 1px solid rgba(251, 191, 36, 0.35); display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 11px; }
     .impact-card h3 { font-size: 1rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
     .impact-card p { font-size: 0.87rem; color: #cbd5e1; line-height: 1.55; }
-    .site-footer { text-align: center; margin-top: 30px; color: #64748b; font-size: 0.8rem; line-height: 1.6; }
+
+    /* Contact & Support Section */
+    .contact-card {
+      margin-top: 28px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 20px;
+      padding: 22px 20px;
+      text-align: center;
+    }
+    .contact-card h3 { font-size: 1.15rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .contact-card .c-sub { font-size: 0.86rem; color: #94a3b8; margin-bottom: 16px; }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr; gap: 10px; text-align: left;
+    }
+    @media (min-width: 560px) { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
+    .c-item {
+      background: rgba(7, 11, 20, 0.75); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 12px 14px; font-size: 0.85rem;
+    }
+    .c-item span { display: block; font-size: 0.72rem; color: #34d399; font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+    .c-item strong { color: #f8fafc; word-break: break-word; }
+
+    .site-footer { text-align: center; margin-top: 26px; color: #64748b; font-size: 0.8rem; line-height: 1.6; }
+
+    /* Floating WhatsApp Chat Button (Bottom-Right) */
+    .wa-float {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 28px rgba(37, 211, 102, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: waPulse 2.4s infinite;
+    }
+    .wa-float:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 34px rgba(37, 211, 102, 0.6); }
+    @keyframes waPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
+      50% { box-shadow: 0 0 0 12px rgba(37, 211, 102, 0); }
+    }
+    @media (max-width: 440px) {
+      .wa-float span { display: none; }
+      .wa-float { padding: 14px; border-radius: 50%; }
+    }
   </style>
 </head>
 <body>
@@ -267,8 +323,28 @@
       </div>
     </section>
 
+    <!-- Contact & Support Info Card -->
+    <section class="contact-card">
+      <h3>📞 Contact &amp; M-Pesa Pro Support</h3>
+      <p class="c-sub">Need help setting up your shop or activating your Pro Verified badge? Reach out directly:</p>
+      <div class="contact-grid">
+        <div class="c-item"><span>Phone / WhatsApp</span><strong id="cDisplayPhone"></strong></div>
+        <div class="c-item"><span>M-Pesa Pro Upgrade</span><strong id="cDisplayMpesa"></strong></div>
+        <div class="c-item"><span>Email Support</span><strong id="cDisplayEmail"></strong></div>
+        <div class="c-item"><span>Location</span><strong id="cDisplayLoc"></strong></div>
+      </div>
+    </section>
+
     <footer class="site-footer">&copy; 2026 <strong>Coin Cart</strong> • Built to empower independent sellers and modernize local trade.</footer>
   </div>
+
+  <!-- Floating WhatsApp Chat Button (Bottom-Right) -->
+  <a id="waFloatBtn" href="#" target="_blank" rel="noopener" class="wa-float" aria-label="Chat on WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12.03 2C6.51 2 2.04 6.47 2.04 11.99c0 1.76.46 3.48 1.33 4.99L2 22l5.15-1.35a9.95 9.95 0 0 0 4.88 1.26h.01c5.52 0 9.99-4.47 9.99-9.99C22.03 6.47 17.55 2 12.03 2zm5.81 14.17c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.83-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.73-.16 1.41z"/>
+    </svg>
+    <span>Chat on WhatsApp</span>
+  </a>
 
   <!-- Upgrade to Pro Modal -->
   <div class="modal-bg" id="upgradeModal">
@@ -278,7 +354,7 @@
         <button onclick="closeUpgrade()" style="background:#1e293b; border:none; color:#cbd5e1; width:32px; height:32px; border-radius:99px; cursor:pointer;">✕</button>
       </div>
       <p style="font-size:0.88rem; color:#cbd5e1; line-height:1.5;">
-        Unlock <strong>Unlimited Products</strong>, <strong>Remove All Ads</strong> from your storefront, and get a gold <strong>Verified Seller</strong> badge!
+        Unlock <strong>Unlimited Products</strong>, <strong>Remove Banner Promotions</strong> from your storefront, and get a gold <strong>Verified Seller</strong> badge!
       </p>
       <div class="pay-box" id="payInstructions"></div>
       <button class="btn btn-primary" onclick="sendProProof()">I Paid — Activate on WhatsApp 💬</button>
@@ -287,12 +363,23 @@
 
   <script>
     // =========================================================
-    // EDIT THESE 3 LINES WITH YOUR REAL M-PESA & WHATSAPP INFO!
+    // YOUR CONTACT & M-PESA SETTINGS — REPLACE WITH YOUR REAL DETAILS!
     // =========================================================
-    const PRO_PRICE_KES  = 300;
-    const ADMIN_WHATSAPP = '2547XXXXXXXX'; // e.g. '254712345678'
-    const MPESA_PAY_TO   = 'Pochi La Biashara / M-Pesa: 07XX XXX XXX';
-    const FREE_LIMIT     = 6;
+    const PRO_PRICE_KES    = 300;
+    const ADMIN_WHATSAPP   = '2547XXXXXXXX'; // e.g. '254712345678' (no + sign)
+    const DISPLAY_PHONE    = '07XX XXX XXX'; // how your phone shows on screen
+    const MPESA_PAY_TO     = 'Pochi / M-Pesa: 07XX XXX XXX (Enock Bogonko)';
+    const CONTACT_EMAIL    = 'support@coincart.co.ke';
+    const CONTACT_LOCATION = 'Nairobi, Kenya';
+    const FREE_LIMIT       = 6;
+
+    // Fill Contact Card & Floating WhatsApp Button automatically
+    document.getElementById('cDisplayPhone').textContent = DISPLAY_PHONE;
+    document.getElementById('cDisplayMpesa').textContent = MPESA_PAY_TO + ` (KES ${PRO_PRICE_KES})`;
+    document.getElementById('cDisplayEmail').textContent = CONTACT_EMAIL;
+    document.getElementById('cDisplayLoc').textContent   = CONTACT_LOCATION;
+    document.getElementById('waFloatBtn').href =
+      `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('Hello Coin Cart! I need help with setting up or upgrading my shop.')}`;
 
     // Particles
     const cvs = document.getElementById('coinCanvas'), cctx = cvs.getContext('2d');
