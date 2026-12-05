@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coin Cart Shop</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #070b14; color: #f8fafc; min-height: 100vh; padding-bottom: 115px; position: relative; overflow-x: hidden; }
+    .bg-layer {
+      position: fixed; inset: 0; z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(245, 158, 11, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.18), transparent 45%),
+        linear-gradient(180deg, rgba(7, 11, 20, 0.94), rgba(11, 18, 34, 0.96)),
+        url('https://images.pexels.com/photos/607812/pexels-photo-607812.jpeg') center/cover no-repeat;
+    }
+    .container { max-width: 760px; margin: 0 auto; padding: 14px 12px; }
+    .ad-slot { width: 100%; display: flex; justify-content: center; align-items: center; margin: 12px 0; overflow: hidden; }
+    .shop-header { position: relative; border-radius: 22px; overflow: hidden; border: 1px solid rgba(251, 191, 36, 0.35); margin-bottom: 16px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+    .shop-banner-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(7, 11, 20, 0.90) 25%, rgba(16, 185, 129, 0.24) 100%), url('https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?w=1200') center/cover no-repeat;
+      animation: heroZoom 18s ease-in-out infinite alternate; z-index: 0;
+    }
+    @keyframes heroZoom { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
+    .shop-header-inner { position: relative; z-index: 1; padding: 22px 20px; backdrop-filter: blur(2px); }
+    .verified-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      color: #fde68a; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.45);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .verified-badge.pro { background: rgba(16, 185, 129, 0.22); border-color: #34d399; color: #6ee7b7; }
+    .shop-title { font-size: 1.65rem; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .shop-welcome { color: #cbd5e1; font-size: 0.88rem; margin-top: 6px; line-height: 1.45; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill { background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0; font-size: 0.78rem; padding: 6px 11px; border-radius: 999px; }
+    .pill.green { border-color: rgba(16,185,129,0.55); color: #6ee7b7; }
+    .search { width: 100%; padding: 13px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); background: rgba(15, 23, 42, 0.8); color: #fff; font-size: 0.94rem; margin-bottom: 16px; outline: none; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    @media (min-width: 580px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+    .p-card { background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.22s ease; }
+    .p-card:hover { transform: translateY(-4px); border-color: rgba(251, 191, 36, 0.45); }
+    .img-box { width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #1e293b; }
+    .p-img { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; font-size: 2.3rem; color: #64748b; }
+    .p-body { padding: 11px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 9px; }
+    .p-name { font-size: 0.92rem; font-weight: 600; line-height: 1.3; color: #f8fafc; }
+    .p-price { font-size: 1rem; font-weight: 800; color: #fbbf24; }
+    .add-btn { width: 100%; padding: 9px; border-radius: 10px; background: linear-gradient(135deg, rgba(245,158,11,0.16), rgba(16,185,129,0.2)); color: #6ee7b7; font-weight: 800; font-size: 0.86rem; cursor: pointer; border: 1px solid rgba(16,185,129,0.45); }
+    .qty-row { display: flex; align-items: center; justify-content: space-between; background: #070b14; border: 1px solid #f59e0b; border-radius: 10px; overflow: hidden; }
+    .qty-row button { background: linear-gradient(135deg, #f59e0b, #10b981); color: #070b14; border: none; width: 34px; height: 32px; font-weight: 900; font-size: 1rem; cursor: pointer; }
+    .qty-row span { font-weight: 800; font-size: 0.92rem; color: #fde68a; }
+    .cart-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 720px; background: linear-gradient(135deg, #f59e0b, #10b981); color: #070b14; padding: 15px 20px; border-radius: 16px; display: none; align-items: center; justify-content: space-between; box-shadow: 0 14px 35px rgba(16, 185, 129, 0.4); cursor: pointer; font-weight: 900; z-index: 20; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #0f172a; border-top: 1px solid rgba(251, 191, 36, 0.4); width: 100%; max-width: 540px; border-radius: 22px 22px 0 0; padding: 22px 18px 28px; max-height: 88vh; overflow-y: auto; }
+    .m-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .m-close { background: #1e293b; border: none; color: #cbd5e1; width: 34px; height: 34px; border-radius: 99px; font-size: 1.1rem; cursor: pointer; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 0.92rem; gap: 10px; }
+    .field { margin-top: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 5px; font-weight: 600; }
+    .field input { width: 100%; padding: 12px; border-radius: 11px; border: 1px solid #334155; background: #070b14; color: #fff; font-size: 0.94rem; }
+    .wa-btn { margin-top: 16px; width: 100%; padding: 15px; border: none; border-radius: 13px; background: linear-gradient(135deg, #22c55e, #10b981); color: #052e16; font-weight: 900; font-size: 1rem; cursor: pointer; }
+    .center-msg { text-align: center; padding: 60px 20px; color: #94a3b8; }
+    .mission-card { margin-top: 24px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(251, 191, 36, 0.28); border-radius: 18px; padding: 18px; text-align: center; }
+    .mission-card h4 { font-size: 0.96rem; color: #fde68a; margin-bottom: 6px; }
+    .mission-card p { font-size: 0.83rem; color: #cbd5e1; line-height: 1.55; margin-bottom: 12px; }
+    .mission-cta { display: inline-block; background: linear-gradient(135deg, #f59e0b, #10b981); color: #070b14; font-weight: 800; font-size: 0.85rem; padding: 10px 18px; border-radius: 10px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+
+  <div class="container">
+    <!-- Top Banner Ad (removed automatically for Pro shops) -->
+    <div class="ad-slot" id="adTop">
+      <script>
+        atOptions = { 'key': 'fc6a915a37d83e3f2bb8e19ea47dcbbd', 'format': 'iframe', 'height': 50, 'width': 320, 'params': {} };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/fc6a915a37d83e3f2bb8e19ea47dcbbd"></script>
+    </div>
+
+    <div id="content"><p class="center-msg">Loading Coin Cart shop...</p></div>
+
+    <!-- Bottom Banner Ad (removed automatically for Pro shops) -->
+    <div class="ad-slot" id="adBottom">
+      <script>
+        atOptions = { 'key': '0c373f2b9f23c7f2092051451b48ae8d', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };
+      </script>
+      <script data-cfasync="false" src="https://bauval.org/22/0c373f2b9f23c7f2092051451b48ae8d"></script>
+    </div>
+
+    <div class="mission-card">
+      <h4>🌍 Supporting Local Entrepreneurs via Coin Cart</h4>
+      <p>Every order you place here connects you directly with an independent business owner—no middlemen, faster local cash flow, and real opportunity for today's mobile-first economy.</p>
+      <a href="index.html" class="mission-cta">Launch Your Own Free Shop →</a>
+    </div>
+  </div>
+
+  <div class="cart-bar" id="cartBar" onclick="openCart()">
+    <span id="cartCount">0 items</span>
+    <span id="cartTotal">KES 0 • Order Now →</span>
+  </div>
+
+  <div class="modal-bg" id="cartModal">
+    <div class="modal">
+      <div class="m-head">
+        <h3 style="font-size:1.15rem; color:#fde68a;">Your Coin Cart Order</h3>
+        <button class="m-close" onclick="closeCart()">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.08rem; margin-top:12px;">
+        <span>Total</span><span id="modalTotal" style="color:#fbbf24;">KES 0</span>
+      </div>
+      <div class="field"><label>Your Name</label><input id="custName" type="text" placeholder="e.g. Mary Wanjiku" /></div>
+      <div class="field"><label>Delivery Estate / Location *</label><input id="custLoc" type="text" placeholder="e.g. Kilimani, near Yaya" /></div>
+      <button class="wa-btn" onclick="sendWhatsAppOrder()">Send Order on WhatsApp 💬</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://awbyrctkoaxqextguclo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_32rO3wifqW3L3rRVmkcBUg_tZQXPWVR';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let shop = null, products = [], cart = {};
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    async function init() {
+      const slug = new URLSearchParams(window.location.search).get('s');
+      const box = document.getElementById('content');
+      if (!slug) return box.innerHTML = `<div class="center-msg"><h2>No shop selected</h2><p style="margin-top:8px;"><a href="index.html" style="color:#fbbf24;">Create your own Coin Cart shop →</a></p></div>`;
+
+      const { data: shopData, error } = await sb.from('shops').select('*').eq('slug', slug).maybeSingle();
+      if (error || !shopData) return box.innerHTML = `<div class="center-msg"><h2>Shop not found</h2><p style="margin-top:8px;">Check the link or <a href="index.html" style="color:#fbbf24;">create a new shop</a>.</p></div>`;
+
+      shop = shopData;
+      document.title = shop.shop_name + ' — Coin Cart';
+
+      // Remove ads if this seller is Verified Pro
+      if (shop.plan === 'pro') {
+        document.getElementById('adTop')?.remove();
+        document.getElementById('adBottom')?.remove();
+      }
+
+      const { data: prodData } = await sb.from('products').select('*').eq('shop_slug', slug).order('created_at', { ascending: false });
+      products = prodData || [];
+      renderShop('');
+    }
+
+    function renderShop(query) {
+      const q = query.trim().toLowerCase();
+      const filtered = products.filter(p => p.name.toLowerCase().includes(q));
+      const badge = shop.plan === 'pro'
+        ? `<span class="verified-badge pro">✅ Verified Pro Store</span>`
+        : `<span class="verified-badge">🪙 Coin Cart Store</span>`;
+
+      document.getElementById('content').innerHTML = `
+        <div class="shop-header">
+          <div class="shop-banner-bg"></div>
+          <div class="shop-header-inner">
+            ${badge}
+            <div class="shop-title">${esc(shop.shop_name)}</div>
+            <p class="shop-welcome">Welcome! Browse our catalog below, tap items to add to your cart, and send your order directly on WhatsApp.</p>
+            <div class="meta">
+              ${shop.location ? `<span class="pill">📍 ${esc(shop.location)}</span>` : ''}
+              ${shop.mpesa_info ? `<span class="pill green">💳 ${esc(shop.mpesa_info)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <input class="search" type="search" placeholder="🔍 Search products..." value="${esc(query)}" oninput="renderShop(this.value)" />
+        ${filtered.length ? `<div class="grid">${filtered.map(renderCard).join('')}</div>` : `<p class="center-msg">No matching products found.</p>`}
+      `;
+    }
+
+    function renderCard(p) {
+      const qty = cart[p.id] || 0;
+      return `
+        <div class="p-card">
+          <div class="img-box">${p.image_url ? `<img src="${esc(p.image_url)}" class="p-img" alt="">` : `<div class="p-img">🛍️</div>`}</div>
+          <div class="p-body">
+            <div><div class="p-name">${esc(p.name)}</div><div class="p-price">KES ${Number(p.price).toLocaleString()}</div></div>
+            ${qty === 0
+              ? `<button class="add-btn" onclick="setQty('${p.id}', 1)">+ Add to Cart</button>`
+              : `<div class="qty-row"><button onclick="setQty('${p.id}', ${qty-1})">−</button><span>${qty}</span><button onclick="setQty('${p.id}', ${qty+1})">+</button></div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function setQty(id, q) {
+      if (q <= 0) delete cart[id]; else cart[id] = q;
+      const searchEl = document.querySelector('.search');
+      renderShop(searchEl ? searchEl.value : '');
+      updateCartBar();
+    }
+
+    function getCartSummary() {
+      let count = 0, total = 0, lines = [];
+      for (const p of products) {
+        const q = cart[p.id] || 0;
+        if (q > 0) { count += q; total += q * p.price; lines.push({ ...p, qty: q, sub: q * p.price }); }
+      }
+      return { count, total, lines };
+    }
+
+    function updateCartBar() {
+      const { count, total } = getCartSummary();
+      const bar = document.getElementById('cartBar');
+      if (count === 0) { bar.style.display = 'none'; return; }
+      bar.style.display = 'flex';
+      document.getElementById('cartCount').textContent = `🛒 ${count} item${count > 1 ? 's' : ''}`;
+      document.getElementById('cartTotal').textContent = `KES ${total.toLocaleString()} • Order Now →`;
+    }
+
+    function openCart() {
+      const { total, lines } = getCartSummary();
+      document.getElementById('cartItems').innerHTML = lines.map(l => `<div class="cart-item"><span>${l.qty}× ${esc(l.name)}</span><strong style="color:#fbbf24;">KES ${l.sub.toLocaleString()}</strong></div>`).join('');
+      document.getElementById('modalTotal').textContent = `KES ${total.toLocaleString()}`;
+      document.getElementById('cartModal').classList.add('open');
+    }
+    function closeCart() { document.getElementById('cartModal').classList.remove('open'); }
+
+    function sendWhatsAppOrder() {
+      const loc = document.getElementById('custLoc').value.trim();
+      const name = document.getElementById('custName').value.trim();
+      if (!loc) return alert('Please enter your delivery estate or location.');
+      const { total, lines } = getCartSummary();
+      const itemText = lines.map(l => `• ${l.qty}x ${l.name} — KES ${l.sub.toLocaleString()}`).join('\n');
+      const msg = `Hello *${shop.shop_name}*! 👋\nI would like to order via *Coin Cart*:\n\n${itemText}\n\n*Total: KES ${total.toLocaleString()}*\n${name ? 'Name: '+name+'\n' : ''}Location: ${loc}\n${shop.mpesa_info ? 'Payment: '+shop.mpesa_info : ''}`;
+      window.open(`https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    init();
+  </script>
+</body>
+</html>

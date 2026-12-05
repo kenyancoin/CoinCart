@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coin Cart — Empowering Modern Commerce</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background-color: #070b14; color: #f8fafc; min-height: 100vh;
+      padding: 24px 14px 70px; display: flex; justify-content: center;
+      position: relative; overflow-x: hidden;
+    }
+    .bg-photo {
+      position: fixed; inset: 0; z-index: -3;
+      background:
+        linear-gradient(160deg, rgba(7, 11, 20, 0.90) 0%, rgba(11, 18, 34, 0.84) 50%, rgba(7, 11, 20, 0.95) 100%),
+        url('https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+      transform: scale(1.04); animation: slowZoom 24s ease-in-out infinite alternate;
+    }
+    @keyframes slowZoom { 0% { transform: scale(1.02); } 100% { transform: scale(1.10); } }
+    .orb { position: fixed; border-radius: 50%; filter: blur(75px); z-index: -2; pointer-events: none; opacity: 0.45; }
+    .orb-gold { width: 320px; height: 320px; background: radial-gradient(circle, #f59e0b, transparent 70%); top: -90px; left: -80px; animation: floatOrb1 12s ease-in-out infinite alternate; }
+    .orb-green { width: 340px; height: 340px; background: radial-gradient(circle, #10b981, transparent 70%); bottom: -100px; right: -80px; animation: floatOrb2 14s ease-in-out infinite alternate; }
+    @keyframes floatOrb1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(60px, 50px) scale(1.18); } }
+    @keyframes floatOrb2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-60px, -45px) scale(1.15); } }
+    #coinCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+    .wrap { width: 100%; max-width: 720px; animation: fadeUp 0.7s ease-out; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+    .header { text-align: center; margin-bottom: 22px; }
+    .logo-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
+    .logo-emblem {
+      width: 74px; height: 74px; border-radius: 22px;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.45); display: grid; place-items: center;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.25), inset 0 0 18px rgba(16, 185, 129, 0.2);
+      animation: bob 3.4s ease-in-out infinite;
+    }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .coin-drop { animation: coinFloat 2.4s ease-in-out infinite; transform-origin: center; }
+    @keyframes coinFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.06); } }
+
+    .brand-title {
+      font-size: 2.2rem; font-weight: 900; letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #fde68a, #f59e0b, #34d399, #fde68a);
+      background-size: 220% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: shineText 5s linear infinite;
+    }
+    @keyframes shineText { to { background-position: 220% center; } }
+
+    .welcome-box {
+      margin: 14px auto 0; max-width: 600px;
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 16px; padding: 16px 18px;
+    }
+    .welcome-title { font-size: 1.05rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .welcome-text { color: #cbd5e1; font-size: 0.92rem; line-height: 1.55; }
+    .hero-pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .h-pill {
+      background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.28); color: #fde68a;
+      font-size: 0.76rem; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+    }
+
+    .builder-box { max-width: 540px; margin: 0 auto; }
+    .tabs {
+      display: flex; gap: 8px; background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(12px);
+      padding: 6px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px;
+    }
+    .tab { flex: 1; padding: 11px; border: none; border-radius: 10px; background: transparent; color: #94a3b8; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .tab.active { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.22)); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    .card {
+      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 24px 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.83rem; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(7, 11, 20, 0.75);
+      color: #f8fafc; font-size: 0.95rem; outline: none;
+    }
+    input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
+    .hint { font-size: 0.76rem; color: #94a3b8; margin-top: 4px; }
+
+    .btn {
+      width: 100%; padding: 14px 18px; border: none; border-radius: 13px;
+      font-size: 1rem; font-weight: 800; cursor: pointer; position: relative; overflow: hidden;
+    }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b 0%, #10b981 100%); color: #070b14; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35); }
+    .btn-primary::after {
+      content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
+      animation: btnSweep 3.2s infinite;
+    }
+    @keyframes btnSweep { 0% { left: -120%; } 45%, 100% { left: 140%; } }
+    .btn-secondary { background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .msg { padding: 11px 14px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 14px; display: none; }
+    .msg.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #fca5a5; }
+    .msg.ok { display: block; background: rgba(16,185,129,0.16); border: 1px solid #10b981; color: #6ee7b7; }
+    .hidden { display: none; }
+
+    .plan-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 13px; padding: 11px 13px; margin-bottom: 14px; font-size: 0.84rem;
+    }
+    .plan-banner.pro { border-color: rgba(251, 191, 36, 0.55); background: rgba(245, 158, 11, 0.12); }
+    .upgrade-mini-btn {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #070b14;
+      border: none; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+    }
+
+    .link-box { background: rgba(7, 11, 20, 0.8); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 15px; padding: 15px; margin-bottom: 18px; }
+    .link-title { font-size: 0.78rem; color: #fbbf24; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .link-url { word-break: break-all; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 11px; }
+    .link-actions { display: flex; gap: 8px; }
+    .link-actions button, .link-actions a { flex: 1; text-align: center; text-decoration: none; padding: 10px; border-radius: 10px; font-size: 0.86rem; font-weight: 800; }
+
+    .prod-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .prod-item { display: flex; align-items: center; gap: 12px; background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px; border-radius: 13px; }
+    .prod-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #1e293b; flex-shrink: 0; display: grid; place-items: center; color: #64748b; font-size: 1.2rem; }
+    .prod-info { flex: 1; min-width: 0; }
+    .prod-name { font-weight: 700; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prod-price { color: #fbbf24; font-size: 0.88rem; font-weight: 800; margin-top: 2px; }
+    .del-btn { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); padding: 7px 11px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .switch-btn { background: none; border: none; color: #94a3b8; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
+
+    /* Upgrade Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #0f172a; border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 20px; width: 100%; max-width: 440px; padding: 24px 20px;
+      box-shadow: 0 24px 50px rgba(0,0,0,0.65);
+    }
+    .pay-box { background: #070b14; border: 1px solid #10b981; border-radius: 13px; padding: 14px; margin: 14px 0; font-size: 0.9rem; line-height: 1.6; }
+
+    .impact-section { margin-top: 38px; }
+    .impact-head { text-align: center; margin-bottom: 18px; }
+    .impact-kicker { display: inline-block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #34d399; margin-bottom: 6px; }
+    .impact-title { font-size: 1.45rem; font-weight: 800; color: #f8fafc; line-height: 1.3; }
+    .impact-sub { color: #94a3b8; font-size: 0.9rem; margin-top: 6px; max-width: 560px; margin-left: auto; margin-right: auto; line-height: 1.5; }
+    .impact-grid { display: grid; grid-template-columns: 1fr; gap: 13px; }
+    @media (min-width: 600px) { .impact-grid { grid-template-columns: repeat(2, 1fr); } }
+    .impact-card { background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; padding: 18px; }
+    .impact-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2)); border: 1px solid rgba(251, 191, 36, 0.35); display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 11px; }
+    .impact-card h3 { font-size: 1rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .impact-card p { font-size: 0.87rem; color: #cbd5e1; line-height: 1.55; }
+    .site-footer { text-align: center; margin-top: 30px; color: #64748b; font-size: 0.8rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="bg-photo"></div>
+  <div class="orb orb-gold"></div>
+  <div class="orb orb-green"></div>
+  <canvas id="coinCanvas"></canvas>
+
+  <div class="wrap">
+    <div class="header">
+      <div class="logo-wrap">
+        <div class="logo-emblem">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
+            <g class="coin-drop">
+              <circle cx="28" cy="12" r="7" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5"/>
+              <text x="28" y="15" text-anchor="middle" fill="#070b14" font-size="8.5" font-weight="900">$</text>
+            </g>
+            <path d="M8 14h5l3.6 17.5a2 2 0 0 0 2 1.6h16.2a2 2 0 0 0 1.9-1.4L40 20H15" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19.5" cy="39" r="2.6" fill="#fde68a"/>
+            <circle cx="34.5" cy="39" r="2.6" fill="#fde68a"/>
+          </svg>
+        </div>
+        <h1 class="brand-title">Coin Cart</h1>
+      </div>
+
+      <div class="welcome-box">
+        <div class="welcome-title">Welcome to the Future of Everyday Commerce 🌍</div>
+        <p class="welcome-text">
+          Whether you are launching your very first side hustle or growing a trusted neighborhood brand,
+          <strong>Coin Cart</strong> gives you a fast, sleek digital storefront in under a minute—right from your phone.
+        </p>
+      </div>
+
+      <div class="hero-pills">
+        <span class="h-pill">⚡ 60-Second Setup</span>
+        <span class="h-pill">💬 Direct WhatsApp Orders</span>
+        <span class="h-pill">💳 M-Pesa Ready</span>
+      </div>
+    </div>
+
+    <div class="builder-box">
+      <div id="authSection">
+        <div class="tabs">
+          <button class="tab active" id="tabCreate" onclick="showTab('create')">Create New Shop</button>
+          <button class="tab" id="tabLogin" onclick="showTab('login')">Manage My Shop</button>
+        </div>
+
+        <div id="authMsg" class="msg"></div>
+
+        <form id="createForm" class="card" onsubmit="createShop(event)">
+          <div class="field"><label>Shop Name *</label><input id="cName" type="text" placeholder="e.g. Nairobi Kicks Plug" required oninput="autoSlug()" /></div>
+          <div class="field"><label>Shop Link ID *</label><input id="cSlug" type="text" placeholder="e.g. nairobi-kicks" required /><div class="hint">Letters, numbers, and dashes only (no spaces).</div></div>
+          <div class="field"><label>WhatsApp Number *</label><input id="cWa" type="tel" placeholder="e.g. 0712345678" required /><div class="hint">Customer orders will land straight in this WhatsApp chat.</div></div>
+          <div class="field"><label>M-Pesa Payment Info (Optional)</label><input id="cMpesa" type="text" placeholder="e.g. Till 543210 or Pochi 0712345678" /></div>
+          <div class="field"><label>Location / Delivery Area</label><input id="cLoc" type="text" placeholder="e.g. Nairobi CBD & Countrywide" /></div>
+          <div class="field"><label>4-Digit Edit PIN *</label><input id="cPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" required /><div class="hint">Save this PIN to add or edit products anytime.</div></div>
+          <button type="submit" class="btn btn-primary" id="cBtn">Launch My Coin Cart Shop →</button>
+        </form>
+
+        <form id="loginForm" class="card hidden" onsubmit="loginShop(event)">
+          <div class="field"><label>Shop Link ID *</label><input id="lSlug" type="text" placeholder="e.g. nairobi-kicks" required /></div>
+          <div class="field"><label>Edit PIN *</label><input id="lPin" type="password" inputmode="numeric" placeholder="Enter your PIN" required /></div>
+          <button type="submit" class="btn btn-primary" id="lBtn">Open Shop Manager</button>
+        </form>
+      </div>
+
+      <div id="managerSection" class="card hidden">
+        <div class="top-bar">
+          <h2 id="mShopTitle" style="font-size:1.2rem; color:#fde68a;">My Shop</h2>
+          <button class="switch-btn" onclick="logoutShop()">Switch / Exit</button>
+        </div>
+
+        <div id="planBanner" class="plan-banner"></div>
+
+        <div class="link-box">
+          <div class="link-title">Your Live Coin Cart Link</div>
+          <div class="link-url" id="liveUrl"></div>
+          <div class="link-actions">
+            <button class="btn-secondary" onclick="copyShopLink()">Copy Link</button>
+            <a id="openShopLink" href="#" target="_blank" class="btn-primary">Open Shop →</a>
+          </div>
+        </div>
+
+        <div id="mgrMsg" class="msg"></div>
+
+        <h3 style="font-size:1rem; margin-bottom:12px;">Add a Product</h3>
+        <form id="prodForm" onsubmit="addProduct(event)">
+          <div class="field"><label>Product Photo (Optional)</label><input id="pImg" type="file" accept="image/*" /></div>
+          <div class="field"><label>Product Name *</label><input id="pName" type="text" placeholder="e.g. Air Force 1 White" required /></div>
+          <div class="field"><label>Price (KES) *</label><input id="pPrice" type="number" min="1" placeholder="e.g. 2500" required /></div>
+          <button type="submit" class="btn btn-primary" id="pBtn">+ Add Product to Shop</button>
+        </form>
+
+        <div class="prod-list" id="prodList"></div>
+      </div>
+    </div>
+
+    <section class="impact-section">
+      <div class="impact-head">
+        <span class="impact-kicker">Why Coin Cart Matters</span>
+        <h2 class="impact-title">Bringing Real Opportunity to Modern Society &amp; the Economy</h2>
+        <p class="impact-sub">A smartphone shouldn't just be for scrolling—it should be a storefront. Here is how Coin Cart empowers everyday people and strengthens local trade:</p>
+      </div>
+      <div class="impact-grid">
+        <div class="impact-card"><div class="impact-icon">🚀</div><h3>Equal Chance for Every Hustler</h3><p>Renting a physical shop or hiring web developers locks out millions of talented people. Coin Cart removes those barriers so anyone—students, artisans, and creators—can launch a credible business for free.</p></div>
+        <div class="impact-card"><div class="impact-icon">💸</div><h3>Faster Local Cash Flow</h3><p>No middlemen holding your earnings for weeks. Orders flow straight to WhatsApp and payments go directly to your M-Pesa Till or Pochi, keeping money circulating quickly in communities.</p></div>
+        <div class="impact-card"><div class="impact-icon">📱</div><h3>Turning Social Scroll into Sales</h3><p>Instead of losing buyers in messy DMs and endless "How much?" replies, sellers share one clean catalog link on TikTok, Instagram, and WhatsApp Status—boosting trust and closing more orders.</p></div>
+        <div class="impact-card"><div class="impact-icon">🌱</div><h3>Growing the Digital Economy</h3><p>By bringing informal and micro-businesses online effortlessly, Coin Cart helps small merchants reach new neighborhoods, create self-employment, and thrive in today's mobile-first economy.</p></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">&copy; 2026 <strong>Coin Cart</strong> • Built to empower independent sellers and modernize local trade.</footer>
+  </div>
+
+  <!-- Upgrade to Pro Modal -->
+  <div class="modal-bg" id="upgradeModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="color:#fde68a; font-size:1.2rem;">👑 Upgrade to Coin Cart Pro</h3>
+        <button onclick="closeUpgrade()" style="background:#1e293b; border:none; color:#cbd5e1; width:32px; height:32px; border-radius:99px; cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:0.88rem; color:#cbd5e1; line-height:1.5;">
+        Unlock <strong>Unlimited Products</strong>, <strong>Remove All Ads</strong> from your storefront, and get a gold <strong>Verified Seller</strong> badge!
+      </p>
+      <div class="pay-box" id="payInstructions"></div>
+      <button class="btn btn-primary" onclick="sendProProof()">I Paid — Activate on WhatsApp 💬</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // EDIT THESE 3 LINES WITH YOUR REAL M-PESA & WHATSAPP INFO!
+    // =========================================================
+    const PRO_PRICE_KES  = 300;
+    const ADMIN_WHATSAPP = '2547XXXXXXXX'; // e.g. '254712345678'
+    const MPESA_PAY_TO   = 'Pochi La Biashara / M-Pesa: 07XX XXX XXX';
+    const FREE_LIMIT     = 6;
+
+    // Particles
+    const cvs = document.getElementById('coinCanvas'), cctx = cvs.getContext('2d');
+    let dots = [];
+    function resizeCvs() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
+    window.addEventListener('resize', resizeCvs); resizeCvs();
+    for (let i = 0; i < 24; i++) dots.push({ x: Math.random()*cvs.width, y: Math.random()*cvs.height, r: 1.5+Math.random()*3.2, vy: 0.25+Math.random()*0.55, vx: (Math.random()-0.5)*0.3, gold: Math.random()>0.4, alpha: 0.15+Math.random()*0.4 });
+    (function anim() {
+      cctx.clearRect(0,0,cvs.width,cvs.height);
+      for (const d of dots) {
+        d.y -= d.vy; d.x += d.vx;
+        if (d.y < -10) { d.y = cvs.height+10; d.x = Math.random()*cvs.width; }
+        cctx.beginPath(); cctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+        cctx.fillStyle = d.gold ? `rgba(251,191,36,${d.alpha})` : `rgba(52,211,153,${d.alpha})`;
+        cctx.fill();
+      }
+      requestAnimationFrame(anim);
+    })();
+
+    const SUPABASE_URL = 'https://awbyrctkoaxqextguclo.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_32rO3wifqW3L3rRVmkcBUg_tZQXPWVR';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentShop = null;
+    let currentProductCount = 0;
+
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function normalizeWa(raw) { const d = raw.replace(/\D/g, ''); if (d.startsWith('0') && d.length === 10) return '254'+d.slice(1); if ((d.startsWith('7')||d.startsWith('1')) && d.length === 9) return '254'+d; return d; }
+    function cleanSlug(str) { return str.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''); }
+    function autoSlug() { document.getElementById('cSlug').value = cleanSlug(document.getElementById('cName').value); }
+    function showTab(t) {
+      document.getElementById('authMsg').className = 'msg';
+      document.getElementById('tabCreate').classList.toggle('active', t === 'create');
+      document.getElementById('tabLogin').classList.toggle('active', t === 'login');
+      document.getElementById('createForm').classList.toggle('hidden', t !== 'create');
+      document.getElementById('loginForm').classList.toggle('hidden', t !== 'login');
+    }
+    function setMsg(id, type, text) { const el = document.getElementById(id); el.className = 'msg ' + type; el.textContent = text; }
+
+    async function createShop(e) {
+      e.preventDefault();
+      const btn = document.getElementById('cBtn');
+      const slug = cleanSlug(document.getElementById('cSlug').value);
+      const wa = normalizeWa(document.getElementById('cWa').value);
+      if (!slug || wa.length < 10) return setMsg('authMsg', 'err', 'Please enter a valid Shop Link ID and WhatsApp number.');
+
+      btn.disabled = true; btn.textContent = 'Launching Shop...';
+      const { data, error } = await sb.from('shops').insert([{
+        slug, shop_name: document.getElementById('cName').value.trim(),
+        whatsapp: wa, mpesa_info: document.getElementById('cMpesa').value.trim(),
+        location: document.getElementById('cLoc').value.trim(), edit_pin: document.getElementById('cPin').value.trim()
+      }]).select().single();
+      btn.disabled = false; btn.textContent = 'Launch My Coin Cart Shop →';
+
+      if (error) {
+        if (error.code === '23505') return setMsg('authMsg', 'err', 'That Shop Link ID is already taken. Try another one!');
+        return setMsg('authMsg', 'err', 'Error: ' + error.message);
+      }
+      openManager(data);
+    }
+
+    async function loginShop(e) {
+      e.preventDefault();
+      const btn = document.getElementById('lBtn');
+      const slug = cleanSlug(document.getElementById('lSlug').value);
+      const pin = document.getElementById('lPin').value.trim();
+
+      btn.disabled = true; btn.textContent = 'Checking...';
+      const { data, error } = await sb.from('shops').select('*').eq('slug', slug).maybeSingle();
+      btn.disabled = false; btn.textContent = 'Open Shop Manager';
+
+      if (error) return setMsg('authMsg', 'err', error.message);
+      if (!data) return setMsg('authMsg', 'err', 'Shop not found.');
+      if (data.edit_pin !== pin) return setMsg('authMsg', 'err', 'Incorrect PIN.');
+      openManager(data);
+    }
+
+    function openManager(shop) {
+      currentShop = shop;
+      localStorage.setItem('coincart_shop', JSON.stringify({ slug: shop.slug, pin: shop.edit_pin }));
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('managerSection').classList.remove('hidden');
+      document.getElementById('mShopTitle').textContent = shop.shop_name;
+
+      const base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+      const url = `${base}shop.html?s=${encodeURIComponent(shop.slug)}`;
+      document.getElementById('liveUrl').textContent = url;
+      document.getElementById('openShopLink').href = url;
+      renderPlanBanner();
+      loadProducts();
+    }
+
+    function renderPlanBanner() {
+      const el = document.getElementById('planBanner');
+      if (currentShop.plan === 'pro') {
+        el.className = 'plan-banner pro';
+        el.innerHTML = `<span style="color:#fde68a;font-weight:800;">👑 Verified Pro Plan — Unlimited Products &amp; Ad-Free</span>`;
+      } else {
+        el.className = 'plan-banner';
+        el.innerHTML = `
+          <span>Free Plan: <strong>${currentProductCount} / ${FREE_LIMIT}</strong> products</span>
+          <button class="upgrade-mini-btn" onclick="openUpgrade()">Upgrade Pro • KES ${PRO_PRICE_KES}</button>
+        `;
+      }
+    }
+
+    function openUpgrade() {
+      document.getElementById('payInstructions').innerHTML = `
+        <strong>1. Pay KES ${PRO_PRICE_KES} via M-Pesa:</strong><br/>
+        <span style="color:#34d399; font-weight:800;">${esc(MPESA_PAY_TO)}</span><br/><br/>
+        <strong>2. Shop ID:</strong> <code style="color:#fde68a;">${esc(currentShop.slug)}</code><br/>
+        <strong>3. Tap below</strong> to send your M-Pesa confirmation message on WhatsApp—your shop upgrades immediately!
+      `;
+      document.getElementById('upgradeModal').classList.add('open');
+    }
+    function closeUpgrade() { document.getElementById('upgradeModal').classList.remove('open'); }
+    function sendProProof() {
+      const msg = `Hello Coin Cart Admin! I just paid KES ${PRO_PRICE_KES} to upgrade my shop to PRO.\n\nShop Name: ${currentShop.shop_name}\nShop ID: ${currentShop.slug}`;
+      window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function logoutShop() {
+      currentShop = null;
+      localStorage.removeItem('coincart_shop');
+      document.getElementById('managerSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+    }
+
+    function copyShopLink() {
+      navigator.clipboard.writeText(document.getElementById('liveUrl').textContent)
+        .then(() => setMsg('mgrMsg', 'ok', 'Coin Cart link copied! Share it on WhatsApp or TikTok.'));
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const max = 800; let w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round(h*max/w); w = max; }
+          else if (h >= w && h > max) { w = Math.round(w*max/h); h = max; }
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Compression failed')), 'image/jpeg', 0.78);
+        };
+        img.onerror = () => reject(new Error('Could not read image'));
+        img.src = url;
+      });
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      if (currentShop.plan !== 'pro' && currentProductCount >= FREE_LIMIT) {
+        return openUpgrade();
+      }
+      const btn = document.getElementById('pBtn');
+      const name = document.getElementById('pName').value.trim();
+      const price = parseInt(document.getElementById('pPrice').value, 10);
+      const file = document.getElementById('pImg').files[0];
+
+      btn.disabled = true; btn.textContent = 'Saving product...';
+      document.getElementById('mgrMsg').className = 'msg';
+
+      let imageUrl = null;
+      if (file) {
+        try {
+          const blob = await compressImage(file);
+          const path = `${currentShop.slug}/${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+          const { error: upErr } = await sb.storage.from('product-images').upload(path, blob, { contentType: 'image/jpeg' });
+          if (upErr) throw upErr;
+          imageUrl = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+        } catch (err) {
+          btn.disabled = false; btn.textContent = '+ Add Product to Shop';
+          return setMsg('mgrMsg', 'err', 'Photo upload failed: ' + err.message);
+        }
+      }
+
+      const { error } = await sb.from('products').insert([{ shop_slug: currentShop.slug, name, price, image_url: imageUrl }]);
+      btn.disabled = false; btn.textContent = '+ Add Product to Shop';
+      if (error) return setMsg('mgrMsg', 'err', error.message);
+
+      document.getElementById('prodForm').reset();
+      setMsg('mgrMsg', 'ok', 'Product added to Coin Cart!');
+      loadProducts();
+    }
+
+    async function loadProducts() {
+      const list = document.getElementById('prodList');
+      list.innerHTML = '<p style="color:#94a3b8;font-size:0.86rem;">Loading products...</p>';
+      const { data, error } = await sb.from('products').select('*').eq('shop_slug', currentShop.slug).order('created_at', { ascending: false });
+      if (error) return list.innerHTML = `<p style="color:#fca5a5;">${esc(error.message)}</p>`;
+
+      currentProductCount = data.length;
+      renderPlanBanner();
+
+      if (!data.length) return list.innerHTML = '<p style="color:#94a3b8;font-size:0.86rem;text-align:center;">No products yet. Add your first item above!</p>';
+      list.innerHTML = data.map(p => `
+        <div class="prod-item">
+          ${p.image_url ? `<img src="${esc(p.image_url)}" class="prod-thumb" alt="">` : `<div class="prod-thumb">📦</div>`}
+          <div class="prod-info">
+            <div class="prod-name">${esc(p.name)}</div>
+            <div class="prod-price">KES ${Number(p.price).toLocaleString()}</div>
+          </div>
+          <button class="del-btn" onclick="delProduct('${p.id}')">Delete</button>
+        </div>
+      `).join('');
+    }
+
+    async function delProduct(id) {
+      await sb.from('products').delete().eq('id', id);
+      loadProducts();
+    }
+
+    (async () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('coincart_shop') || 'null');
+        if (saved && saved.slug) {
+          const { data } = await sb.from('shops').select('*').eq('slug', saved.slug).maybeSingle();
+          if (data && data.edit_pin === saved.pin) openManager(data);
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
