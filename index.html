@@ -3,286 +3,365 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coin Cart — Empowering Modern Commerce</title>
-   <meta name="google-site-verification" content="ExSevfUviAyxOfz5bEnyzkeO3CfXUelpulhiL0Xqh74" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Coin Cart — Launch Your Kenyan WhatsApp Mini-Shop in 60 Seconds</title>
+  <meta name="description" content="Launch your free Kenyan WhatsApp mini-shop in 60 seconds with Coin Cart. Share one clean product link on TikTok, Instagram &amp; WhatsApp Status and receive direct M-Pesa orders." />
+  <meta name="keywords" content="WhatsApp shop Kenya, online store builder Kenya, M-Pesa mini shop, social commerce Kenya, Coin Cart" />
+  <meta property="og:title" content="Coin Cart — Launch Your WhatsApp Mini-Shop in 60 Seconds" />
+  <meta property="og:description" content="Turn your smartphone into a sleek digital storefront. Direct WhatsApp orders &amp; M-Pesa ready. Free up to 6 products!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://kenyancoin.github.io/YOUR-REPO-NAME/" />
+  <meta property="og:image" content="https://kenyancoin.github.io/YOUR-REPO-NAME/icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(12, 19, 34, 0.85);
+      --card-solid: #0f172a;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --soft: #94a3b8;
+      --green: #10b981;
+      --wa: #25d366;
+      --gold: #f59e0b;
+      --gold-light: #fde68a;
+      --red: #ef4444;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      background-color: #070b14; color: #f8fafc; min-height: 100vh;
-      padding: 24px 14px 100px; display: flex; justify-content: center;
-      position: relative; overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 104px;
+      position: relative;
+      overflow-x: hidden;
     }
-    .bg-photo {
-      position: fixed; inset: 0; z-index: -3;
+
+    /* === CLASSIC BOUTIQUE & STOREFRONT BACKGROUND SLIDESHOW === */
+    .bg-slideshow { position: fixed; inset: 0; z-index: -3; overflow: hidden; background: #070b14; }
+    .bg-slide {
+      position: absolute; inset: -4%; background-size: cover; background-position: center;
+      opacity: 0; transform: scale(1.03);
+      transition: opacity 1.8s ease-in-out, transform 10s ease-out;
+    }
+    .bg-slide.active { opacity: 1; transform: scale(1.1); }
+    .bg-overlay {
+      position: fixed; inset: 0; z-index: -2;
       background:
-        linear-gradient(160deg, rgba(7, 11, 20, 0.90) 0%, rgba(11, 18, 34, 0.84) 50%, rgba(7, 11, 20, 0.95) 100%),
-        url('https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
-      transform: scale(1.04); animation: slowZoom 24s ease-in-out infinite alternate;
-    }
-    @keyframes slowZoom { 0% { transform: scale(1.02); } 100% { transform: scale(1.10); } }
-    .orb { position: fixed; border-radius: 50%; filter: blur(75px); z-index: -2; pointer-events: none; opacity: 0.45; }
-    .orb-gold { width: 320px; height: 320px; background: radial-gradient(circle, #f59e0b, transparent 70%); top: -90px; left: -80px; animation: floatOrb1 12s ease-in-out infinite alternate; }
-    .orb-green { width: 340px; height: 340px; background: radial-gradient(circle, #10b981, transparent 70%); bottom: -100px; right: -80px; animation: floatOrb2 14s ease-in-out infinite alternate; }
-    @keyframes floatOrb1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(60px, 50px) scale(1.18); } }
-    @keyframes floatOrb2 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-60px, -45px) scale(1.15); } }
-    #coinCanvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-
-    .wrap { width: 100%; max-width: 720px; animation: fadeUp 0.7s ease-out; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-
-    .header { text-align: center; margin-bottom: 22px; }
-    .logo-wrap { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
-    .logo-emblem {
-      width: 74px; height: 74px; border-radius: 22px;
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.22));
-      border: 1px solid rgba(251, 191, 36, 0.45); display: grid; place-items: center;
-      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.25), inset 0 0 18px rgba(16, 185, 129, 0.2);
-      animation: bob 3.4s ease-in-out infinite;
-    }
-    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    .coin-drop { animation: coinFloat 2.4s ease-in-out infinite; transform-origin: center; }
-    @keyframes coinFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-3px) scale(1.06); } }
-
-    .brand-title {
-      font-size: 2.2rem; font-weight: 900; letter-spacing: -0.5px;
-      background: linear-gradient(90deg, #fde68a, #f59e0b, #34d399, #fde68a);
-      background-size: 220% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      animation: shineText 5s linear infinite;
-    }
-    @keyframes shineText { to { background-position: 220% center; } }
-
-    .welcome-box {
-      margin: 14px auto 0; max-width: 600px;
-      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(12px);
-      border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 16px; padding: 16px 18px;
-    }
-    .welcome-title { font-size: 1.05rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
-    .welcome-text { color: #cbd5e1; font-size: 0.92rem; line-height: 1.55; }
-    .hero-pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    .h-pill {
-      background: rgba(17, 24, 39, 0.72); backdrop-filter: blur(8px);
-      border: 1px solid rgba(251, 191, 36, 0.28); color: #fde68a;
-      font-size: 0.76rem; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+        radial-gradient(circle at top left, rgba(245, 158, 11, 0.16), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.16), transparent 45%),
+        linear-gradient(170deg, rgba(7, 11, 20, 0.86) 0%, rgba(10, 17, 32, 0.80) 50%, rgba(7, 11, 20, 0.94) 100%);
     }
 
-    .builder-box { max-width: 540px; margin: 0 auto; }
+    .wrap { max-width: 860px; margin: 0 auto; }
+
+    /* Topbar & Customizable Logo */
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+    .brand-logo-box {
+      width: 46px; height: 46px; border-radius: 13px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(16,185,129,0.25));
+      border: 1px solid rgba(251,191,36,0.45); display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2);
+    }
+    .brand-logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text strong {
+      display: block; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.4px;
+      background: linear-gradient(90deg, #fde68a, #f59e0b, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-text span { display: block; font-size: 0.72rem; color: var(--soft); font-weight: 600; }
+
+    .hero { text-align: center; margin: 10px 0 24px; }
+    .hero h1 { font-size: 1.75rem; font-weight: 900; line-height: 1.24; margin-bottom: 9px; }
+    .hero p { color: var(--muted); font-size: 0.96rem; max-width: 600px; margin: 0 auto; line-height: 1.55; }
+    .pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .pill {
+      font-size: 0.77rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.3); color: var(--gold-light);
+    }
+
+    .auth-wrap { max-width: 520px; margin: 0 auto; }
     .tabs {
-      display: flex; gap: 8px; background: rgba(17, 24, 39, 0.78); backdrop-filter: blur(12px);
-      padding: 6px; border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(15, 23, 42, 0.88); padding: 6px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
     }
-    .tab { flex: 1; padding: 11px; border: none; border-radius: 10px; background: transparent; color: #94a3b8; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
-    .tab.active { background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.22)); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+    .tab { border: none; background: transparent; color: var(--soft); padding: 11px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .tab.active { background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(16,185,129,0.22)); color: var(--gold-light); border: 1px solid rgba(251,191,36,0.38); }
 
     .card {
-      background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 24px 20px;
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      background: var(--card); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px 18px; margin-bottom: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
     }
-    .field { margin-bottom: 14px; }
-    label { display: block; font-size: 0.83rem; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+    .field { margin-bottom: 13px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 0.81rem; font-weight: 600; color: #e2e8f0; margin-bottom: 5px; }
     input {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(7, 11, 20, 0.75);
-      color: #f8fafc; font-size: 0.95rem; outline: none;
+      width: 100%; padding: 11px 12px; border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.25); background: rgba(7, 11, 20, 0.82);
+      color: var(--text); font-size: 0.94rem; outline: none;
     }
-    input:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
-    .hint { font-size: 0.76rem; color: #94a3b8; margin-top: 4px; }
+    input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16); }
+    .hint { font-size: 0.75rem; color: var(--soft); margin-top: 4px; }
 
     .btn {
-      width: 100%; padding: 14px 18px; border: none; border-radius: 13px;
-      font-size: 1rem; font-weight: 800; cursor: pointer; position: relative; overflow: hidden;
+      border: none; border-radius: 11px; padding: 12px 16px;
+      font-weight: 800; font-size: 0.92rem; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
     }
-    .btn-primary { background: linear-gradient(135deg, #f59e0b 0%, #10b981 100%); color: #070b14; box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35); }
-    .btn-primary::after {
-      content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%;
-      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.45), transparent);
-      animation: btnSweep 3.2s infinite;
-    }
-    @keyframes btnSweep { 0% { left: -120%; } 45%, 100% { left: 140%; } }
-    .btn-secondary { background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-full { width: 100%; }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #10b981); color: #070b14; }
+    .btn-wa { background: var(--wa); color: #052e16; }
+    .btn-chrome { background: linear-gradient(135deg, #3b82f6, #10b981); color: #ffffff; box-shadow: 0 10px 26px rgba(59, 130, 246, 0.32); }
+    .btn-outline { background: rgba(30, 41, 59, 0.85); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+    .btn-sm { padding: 7px 11px; font-size: 0.79rem; border-radius: 9px; }
 
-    .msg { padding: 11px 14px; border-radius: 10px; font-size: 0.86rem; margin-bottom: 14px; display: none; }
-    .msg.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid #ef4444; color: #fca5a5; }
-    .msg.ok { display: block; background: rgba(16,185,129,0.16); border: 1px solid #10b981; color: #6ee7b7; }
-    .hidden { display: none; }
+    .msg { padding: 11px 13px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px; display: none; }
+    .msg.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid var(--red); color: #fca5a5; }
+    .msg.ok { display: block; background: rgba(16,185,129,0.16); border: 1px solid var(--green); color: #6ee7b7; }
+    .hidden { display: none !important; }
 
+    /* Seller Manager */
+    .manager-wrap { max-width: 640px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
     .plan-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border);
       border-radius: 13px; padding: 11px 13px; margin-bottom: 14px; font-size: 0.84rem;
     }
     .plan-banner.pro { border-color: rgba(251, 191, 36, 0.55); background: rgba(245, 158, 11, 0.12); }
-    .upgrade-mini-btn {
-      background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #070b14;
-      border: none; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
-    }
 
-    .link-box { background: rgba(7, 11, 20, 0.8); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 15px; padding: 15px; margin-bottom: 18px; }
-    .link-title { font-size: 0.78rem; color: #fbbf24; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .link-box { background: rgba(7, 11, 20, 0.82); border: 1px solid rgba(245, 158, 11, 0.5); border-radius: 15px; padding: 15px; margin-bottom: 18px; }
+    .link-title { font-size: 0.76rem; color: #fbbf24; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
     .link-url { word-break: break-all; font-size: 0.86rem; color: #e2e8f0; margin-bottom: 11px; }
-    .link-actions { display: flex; gap: 8px; }
-    .link-actions button, .link-actions a {
-      flex: 1; text-align: center; text-decoration: none; padding: 10px;
-      border-radius: 10px; font-size: 0.86rem; font-weight: 800;
-    }
+    .link-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     .prod-list { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
-    .prod-item { display: flex; align-items: center; gap: 12px; background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px; border-radius: 13px; }
-    .prod-thumb { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: #1e293b; flex-shrink: 0; display: grid; place-items: center; color: #64748b; font-size: 1.2rem; }
+    .prod-item {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border);
+      padding: 10px; border-radius: 13px;
+    }
+    .prod-thumb { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; background: #1e293b; flex-shrink: 0; display: grid; place-items: center; color: #64748b; font-size: 1.25rem; }
     .prod-info { flex: 1; min-width: 0; }
     .prod-name { font-weight: 700; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .prod-price { color: #fbbf24; font-size: 0.88rem; font-weight: 800; margin-top: 2px; }
-    .del-btn { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.35); padding: 7px 11px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .switch-btn { background: none; border: none; color: #94a3b8; font-size: 0.82rem; cursor: pointer; text-decoration: underline; }
 
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    /* Educating + Why Choose Coin Cart */
+    .edu-section { margin-top: 42px; }
+    .sec-head { text-align: center; margin-bottom: 22px; }
+    .sec-kicker { display: inline-block; font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #34d399; margin-bottom: 6px; }
+    .sec-title { font-size: 1.55rem; font-weight: 900; color: #f8fafc; line-height: 1.25; }
+    .sec-sub { color: var(--muted); font-size: 0.92rem; max-width: 600px; margin: 8px auto 0; line-height: 1.55; }
+
+    .story-list { display: flex; flex-direction: column; gap: 18px; }
+    .story-card {
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      display: grid; grid-template-columns: 1fr; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    @media (min-width: 680px) {
+      .story-card { grid-template-columns: 1fr 1.25fr; align-items: stretch; }
+      .story-card.flip .story-photo { order: 2; }
+      .story-card.flip .story-body { order: 1; }
+    }
+    .story-photo { position: relative; min-height: 210px; background: #0f172a; overflow: hidden; }
+    .story-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+    .story-card:hover .story-photo img { transform: scale(1.04); }
+    .story-tag {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(7, 11, 20, 0.82); backdrop-filter: blur(6px);
+      border: 1px solid rgba(251, 191, 36, 0.4); color: var(--gold-light);
+      font-size: 0.73rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    }
+    .story-body { padding: 22px 20px; display: flex; flex-direction: column; justify-content: center; }
+    .story-body h3 { font-size: 1.15rem; font-weight: 800; color: var(--gold-light); margin-bottom: 8px; }
+    .story-body p { font-size: 0.91rem; color: var(--muted); line-height: 1.62; margin-bottom: 10px; }
+    .story-body p:last-child { margin-bottom: 0; }
+    .story-points { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .story-points li { font-size: 0.86rem; color: #e2e8f0; display: flex; gap: 8px; align-items: flex-start; }
+
+    /* Pricing Section */
+    .pricing-section { margin-top: 38px; }
+    .pricing-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .pricing-grid { grid-template-columns: 1fr 1fr; } }
+    .price-card {
+      background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .price-card.pro-card {
+      border: 1.5px solid rgba(251, 191, 36, 0.6);
+      background: linear-gradient(160deg, rgba(245, 158, 11, 0.12), rgba(12, 19, 34, 0.92));
+      position: relative;
+    }
+    .pop-badge {
+      position: absolute; top: 14px; right: 14px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #070b14; font-size: 0.7rem; font-weight: 900; padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
+    }
+    .price-tier { font-size: 0.85rem; font-weight: 800; color: #34d399; text-transform: uppercase; letter-spacing: 0.6px; }
+    .pro-card .price-tier { color: var(--gold-light); }
+    .price-amount { font-size: 2rem; font-weight: 900; margin: 8px 0 4px; color: #fff; }
+    .price-amount small { font-size: 0.9rem; font-weight: 600; color: var(--soft); }
+    .price-desc { font-size: 0.86rem; color: var(--muted); margin-bottom: 16px; }
+    .price-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .price-list li { font-size: 0.88rem; color: #e2e8f0; display: flex; gap: 8px; align-items: flex-start; }
+
+    /* Chrome / APK Download */
+    .download-card {
+      margin-top: 30px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: 20px; padding: 24px 20px; text-align: center; backdrop-filter: blur(14px);
+    }
+    .download-card h3 { font-size: 1.22rem; font-weight: 900; color: #f8fafc; margin-bottom: 6px; }
+    .download-card p { font-size: 0.88rem; color: var(--muted); max-width: 540px; margin: 0 auto 16px; line-height: 1.5; }
+    .chrome-btn-wrap { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Support & Policies */
+    .contact-card {
+      margin-top: 24px; background: var(--card); backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 20px; padding: 22px 20px; text-align: center;
+    }
+    .contact-card h3 { font-size: 1.15rem; font-weight: 800; color: var(--gold-light); margin-bottom: 6px; }
+    .contact-card .c-sub { font-size: 0.86rem; color: var(--soft); margin-bottom: 14px; }
+    .contact-grid { display: grid; grid-template-columns: 1fr; gap: 10px; text-align: left; }
+    @media (min-width: 580px) { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
+    .c-item { background: rgba(7, 11, 20, 0.78); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 0.85rem; }
+    .c-item span { display: block; font-size: 0.71rem; color: #34d399; font-weight: 800; text-transform: uppercase; margin-bottom: 3px; }
+    .c-item a, .c-item strong { color: #f8fafc; text-decoration: none; word-break: break-word; font-weight: 700; }
+
+    .policies-bar { margin-top: 24px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; }
+    .policy-link { background: none; border: none; color: #94a3b8; font-size: 0.82rem; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    .policy-link:hover { color: var(--gold-light); }
+    .site-footer { text-align: center; margin-top: 14px; color: #64748b; font-size: 0.8rem; line-height: 1.6; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px);
+      z-index: 60; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #0f172a; border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 20px; width: 100%; max-width: 440px; padding: 24px 20px;
-      box-shadow: 0 24px 50px rgba(0,0,0,0.65);
+      background: var(--card-solid); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px; width: 100%; max-width: 480px; max-height: 90vh;
+      overflow-y: auto; padding: 20px 18px; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
     }
-    .pay-box { background: #070b14; border: 1px solid #10b981; border-radius: 13px; padding: 14px; margin: 14px 0; font-size: 0.9rem; line-height: 1.6; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .modal-head h3 { font-size: 1.1rem; color: var(--gold-light); }
+    .close-x { border: none; background: #1e293b; color: #cbd5e1; width: 32px; height: 32px; border-radius: 999px; cursor: pointer; font-size: 1rem; flex-shrink: 0; }
+    .pay-box { background: #070b14; border: 1px solid var(--green); border-radius: 12px; padding: 13px; margin: 12px 0; font-size: 0.88rem; line-height: 1.55; }
+    .policy-text { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+    .policy-text h4 { color: #f8fafc; margin: 12px 0 4px; font-size: 0.94rem; }
 
-    .impact-section { margin-top: 38px; }
-    .impact-head { text-align: center; margin-bottom: 18px; }
-    .impact-kicker { display: inline-block; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: #34d399; margin-bottom: 6px; }
-    .impact-title { font-size: 1.45rem; font-weight: 800; color: #f8fafc; line-height: 1.3; }
-    .impact-sub { color: #94a3b8; font-size: 0.9rem; margin-top: 6px; max-width: 560px; margin-left: auto; margin-right: auto; line-height: 1.5; }
-    .impact-grid { display: grid; grid-template-columns: 1fr; gap: 13px; }
-    @media (min-width: 600px) { .impact-grid { grid-template-columns: repeat(2, 1fr); } }
-    .impact-card { background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; padding: 18px; }
-    .impact-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2)); border: 1px solid rgba(251, 191, 36, 0.35); display: grid; place-items: center; font-size: 1.25rem; margin-bottom: 11px; }
-    .impact-card h3 { font-size: 1rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
-    .impact-card p { font-size: 0.87rem; color: #cbd5e1; line-height: 1.55; }
-
-    /* Contact & Support Section */
-    .contact-card {
-      margin-top: 28px;
-      background: rgba(15, 23, 42, 0.78);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 20px;
-      padding: 22px 20px;
-      text-align: center;
-    }
-    .contact-card h3 { font-size: 1.15rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
-    .contact-card .c-sub { font-size: 0.86rem; color: #94a3b8; margin-bottom: 16px; }
-    .contact-grid {
-      display: grid; grid-template-columns: 1fr; gap: 10px; text-align: left;
-    }
-    @media (min-width: 560px) { .contact-grid { grid-template-columns: repeat(2, 1fr); } }
-    .c-item {
-      background: rgba(7, 11, 20, 0.75); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px; padding: 12px 14px; font-size: 0.85rem;
-    }
-    .c-item span { display: block; font-size: 0.72rem; color: #34d399; font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
-    .c-item strong { color: #f8fafc; word-break: break-word; }
-
-    .site-footer { text-align: center; margin-top: 26px; color: #64748b; font-size: 0.8rem; line-height: 1.6; }
-
-    /* Floating WhatsApp Chat Button (Bottom-Right) */
     .wa-float {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 70;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
+      position: fixed; bottom: 18px; right: 18px; z-index: 50;
+      display: inline-flex; align-items: center; gap: 8px;
       background: linear-gradient(135deg, #25d366, #128c7e);
-      color: #ffffff;
-      text-decoration: none;
-      padding: 13px 18px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      box-shadow: 0 10px 28px rgba(37, 211, 102, 0.45);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-      animation: waPulse 2.4s infinite;
+      color: #fff; text-decoration: none; padding: 12px 16px;
+      border-radius: 999px; font-weight: 800; font-size: 0.86rem;
+      box-shadow: 0 10px 26px rgba(37, 211, 102, 0.42);
     }
-    .wa-float:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 34px rgba(37, 211, 102, 0.6); }
-    @keyframes waPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.55); }
-      50% { box-shadow: 0 0 0 12px rgba(37, 211, 102, 0); }
-    }
-    @media (max-width: 440px) {
-      .wa-float span { display: none; }
-      .wa-float { padding: 14px; border-radius: 50%; }
-    }
+    @media (max-width: 480px) { .wa-float span { display: none; } .wa-float { padding: 13px; } }
   </style>
 </head>
 <body>
-  <div class="bg-photo"></div>
-  <div class="orb orb-gold"></div>
-  <div class="orb orb-green"></div>
-  <canvas id="coinCanvas"></canvas>
+
+  <!-- CLASSIC BOUTIQUE & STOREFRONT BACKGROUND SLIDESHOW -->
+  <div class="bg-slideshow" id="bgSlideshow">
+    <div class="bg-slide active" style="background-image: url('https://images.unsplash.com/photo-1784537642955-9d371c0cbf91?auto=format&fit=crop&w=1400&q=75');"></div>
+    <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1760302318620-261f5e4d1940?auto=format&fit=crop&w=1400&q=75');"></div>
+    <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1794048950479-16365a9aa812?auto=format&fit=crop&w=1400&q=75');"></div>
+    <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1752694909919-77e24bb29e4f?auto=format&fit=crop&w=1400&q=75');"></div>
+    <div class="bg-slide" style="background-image: url('https://images.unsplash.com/photo-1788347101638-f7944c2b1bbe?auto=format&fit=crop&w=1400&q=75');"></div>
+  </div>
+  <div class="bg-overlay"></div>
 
   <div class="wrap">
-    <div class="header">
-      <div class="logo-wrap">
-        <div class="logo-emblem">
-          <svg width="44" height="44" viewBox="0 0 48 48" fill="none">
-            <g class="coin-drop">
-              <circle cx="28" cy="12" r="7" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5"/>
-              <text x="28" y="15" text-anchor="middle" fill="#070b14" font-size="8.5" font-weight="900">$</text>
-            </g>
-            <path d="M8 14h5l3.6 17.5a2 2 0 0 0 2 1.6h16.2a2 2 0 0 0 1.9-1.4L40 20H15" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-box" id="brandLogoBox">
+          <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+            <circle cx="28" cy="12" r="7" fill="#fbbf24" stroke="#fde68a" stroke-width="1.5"/>
+            <text x="28" y="15" text-anchor="middle" fill="#070b14" font-size="8.5" font-weight="900">$</text>
+            <path d="M8 14h5l3.6 17.5a2 2 0 0 0 2 1.6h16.2a2 2 0 0 0 1.9-1.4L40 20H15" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
             <circle cx="19.5" cy="39" r="2.6" fill="#fde68a"/>
             <circle cx="34.5" cy="39" r="2.6" fill="#fde68a"/>
           </svg>
         </div>
-        <h1 class="brand-title">Coin Cart</h1>
+        <div class="brand-text">
+          <strong>Coin Cart</strong>
+          <span>WhatsApp Mini-Shop Builder</span>
+        </div>
       </div>
 
-      <div class="welcome-box">
-        <div class="welcome-title">Welcome to the Future of Everyday Commerce 🌍</div>
-        <p class="welcome-text">
-          Whether you are launching your very first side hustle or growing a trusted neighborhood brand,
-          <strong>Coin Cart</strong> gives you a fast, sleek digital storefront in under a minute—right from your phone.
-        </p>
+      <div id="topNavActions" class="hidden" style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="openSettingsModal()">Shop Settings</button>
+        <button class="btn btn-outline btn-sm" onclick="logoutShop()">Switch / Exit</button>
+      </div>
+    </header>
+
+    <div id="globalMsg" class="msg"></div>
+
+    <!-- ENTRY / AUTH VIEW -->
+    <section id="authSection">
+      <div class="hero">
+        <h1>Launch Your Sleek WhatsApp Mini-Shop in 60 Seconds</h1>
+        <p>Built for Kenyan hustlers, boutiques, and creators. Share one clean catalog link on TikTok, Instagram &amp; WhatsApp Status—and receive organized orders straight to your WhatsApp &amp; M-Pesa.</p>
+        <div class="pills">
+          <span class="pill">💳 Free (6 Products) • Pro KES 300/mo</span>
+          <span class="pill">⚡ 60-Second Setup</span>
+          <span class="pill">💬 Direct WhatsApp Orders</span>
+          <span class="pill">📱 M-Pesa Ready</span>
+        </div>
       </div>
 
-      <div class="hero-pills">
-        <span class="h-pill">⚡ 60-Second Setup</span>
-        <span class="h-pill">💬 Direct WhatsApp Orders</span>
-        <span class="h-pill">💳 M-Pesa Ready</span>
-      </div>
-    </div>
-
-    <div class="builder-box">
-      <div id="authSection">
+      <div class="auth-wrap">
         <div class="tabs">
           <button class="tab active" id="tabCreate" onclick="showTab('create')">Create New Shop</button>
           <button class="tab" id="tabLogin" onclick="showTab('login')">Manage My Shop</button>
         </div>
 
-        <div id="authMsg" class="msg"></div>
-
         <form id="createForm" class="card" onsubmit="createShop(event)">
           <div class="field"><label>Shop Name *</label><input id="cName" type="text" placeholder="e.g. Nairobi Kicks Plug" required oninput="autoSlug()" /></div>
           <div class="field"><label>Shop Link ID *</label><input id="cSlug" type="text" placeholder="e.g. nairobi-kicks" required /><div class="hint">Letters, numbers, and dashes only (no spaces).</div></div>
-          <div class="field"><label>WhatsApp Number *</label><input id="cWa" type="tel" placeholder="e.g. 0712345678" required /><div class="hint">Customer orders will land straight in this WhatsApp chat.</div></div>
+          <div class="field-row">
+            <div class="field"><label>WhatsApp Number *</label><input id="cWa" type="tel" placeholder="e.g. 0712345678" required /></div>
+            <div class="field"><label>4-Digit Edit PIN *</label><input id="cPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" required /></div>
+          </div>
           <div class="field"><label>M-Pesa Payment Info (Optional)</label><input id="cMpesa" type="text" placeholder="e.g. Till 543210 or Pochi 0712345678" /></div>
-          <div class="field"><label>Location / Delivery Area</label><input id="cLoc" type="text" placeholder="e.g. Nairobi CBD & Countrywide" /></div>
-          <div class="field"><label>4-Digit Edit PIN *</label><input id="cPin" type="password" inputmode="numeric" maxlength="6" placeholder="e.g. 1234" required /><div class="hint">Save this PIN to add or edit products anytime.</div></div>
-          <button type="submit" class="btn btn-primary" id="cBtn">Launch My Coin Cart Shop →</button>
+          <div class="field"><label>Location / Delivery Area</label><input id="cLoc" type="text" placeholder="e.g. Nairobi CBD &amp; Countrywide" /></div>
+          <button type="submit" class="btn btn-primary btn-full" id="cBtn">Launch My Coin Cart Shop →</button>
         </form>
 
         <form id="loginForm" class="card hidden" onsubmit="loginShop(event)">
           <div class="field"><label>Shop Link ID *</label><input id="lSlug" type="text" placeholder="e.g. nairobi-kicks" required /></div>
           <div class="field"><label>Edit PIN *</label><input id="lPin" type="password" inputmode="numeric" placeholder="Enter your PIN" required /></div>
-          <button type="submit" class="btn btn-primary" id="lBtn">Open Shop Manager</button>
+          <button type="submit" class="btn btn-primary btn-full" id="lBtn">Open Shop Manager</button>
         </form>
       </div>
+    </section>
 
-      <div id="managerSection" class="card hidden">
+    <!-- SELLER MANAGER VIEW -->
+    <section id="managerSection" class="manager-wrap hidden">
+      <div class="card">
         <div class="top-bar">
-          <h2 id="mShopTitle" style="font-size:1.2rem; color:#fde68a;">My Shop</h2>
-          <button class="switch-btn" onclick="logoutShop()">Switch / Exit</button>
+          <div>
+            <h2 id="mShopTitle" style="font-size:1.3rem; color:#fde68a;">My Shop</h2>
+            <div id="mShopSub" style="font-size:0.78rem; color:var(--soft);"></div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openSettingsModal()">✏️ Edit Details</button>
         </div>
 
         <div id="planBanner" class="plan-banner"></div>
@@ -291,115 +370,372 @@
           <div class="link-title">Your Live Coin Cart Link</div>
           <div class="link-url" id="liveUrl"></div>
           <div class="link-actions">
-            <button class="btn-secondary" onclick="copyShopLink()">Copy Link</button>
-            <a id="openShopLink" href="#" target="_blank" class="btn-primary">Open Shop →</a>
+            <button type="button" class="btn btn-outline" onclick="copyShopLink()">Copy Link</button>
+            <a id="openShopLink" href="#" target="_blank" class="btn btn-primary">Open Shop →</a>
           </div>
         </div>
 
-        <div id="mgrMsg" class="msg"></div>
-
-        <h3 style="font-size:1rem; margin-bottom:12px;">Add a Product</h3>
+        <h3 style="font-size:1.05rem; margin-bottom:12px; color:var(--gold-light);">+ Add a Product</h3>
         <form id="prodForm" onsubmit="addProduct(event)">
-          <div class="field"><label>Product Photo (Optional)</label><input id="pImg" type="file" accept="image/*" /></div>
-          <div class="field"><label>Product Name *</label><input id="pName" type="text" placeholder="e.g. Air Force 1 White" required /></div>
-          <div class="field"><label>Price (KES) *</label><input id="pPrice" type="number" min="1" placeholder="e.g. 2500" required /></div>
-          <button type="submit" class="btn btn-primary" id="pBtn">+ Add Product to Shop</button>
+          <div class="field"><label>Product Photo (Optional — Auto-compressed)</label><input id="pImg" type="file" accept="image/*" /></div>
+          <div class="field-row">
+            <div class="field"><label>Product Name *</label><input id="pName" type="text" placeholder="e.g. Air Force 1 White" required /></div>
+            <div class="field"><label>Price (KES) *</label><input id="pPrice" type="number" min="1" placeholder="e.g. 2500" required /></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" id="pBtn">+ Add Product to Shop</button>
         </form>
 
         <div class="prod-list" id="prodList"></div>
       </div>
+    </section>
+
+    <!-- EDUCATING PEOPLE & WHY CHOOSE COIN CART (WITH RETAIL PHOTOS) -->
+    <section class="edu-section">
+      <div class="sec-head">
+        <span class="sec-kicker">About Coin Cart &amp; Why Choose Us</span>
+        <h2 class="sec-title">Turn Every Social Media View Into a Clean Sale</h2>
+        <p class="sec-sub">Stop losing buyers to endless "DM for price" replies. Here is how Coin Cart helps Kenyan sellers look professional and sell faster every day.</p>
+      </div>
+
+      <div class="story-list">
+        <article class="story-card">
+          <div class="story-photo">
+            <img src="https://images.unsplash.com/photo-1713387918871-ede7ba063651?auto=format&fit=crop&w=900&q=75" alt="Boutique Display Storefront" loading="lazy" />
+            <span class="story-tag">01 • What Is Coin Cart?</span>
+          </div>
+          <div class="story-body">
+            <h3>A Real Online Storefront Without Hiring Developers</h3>
+            <p>Building a custom e-commerce website costs tens of thousands of shillings. Coin Cart gives every seller—from sneaker plugs to thrift boutiques and home bakers—a clean, mobile-first shop link in under 60 seconds.</p>
+            <p>Upload product photos, set prices in KES, and share your link anywhere.</p>
+          </div>
+        </article>
+
+        <article class="story-card flip">
+          <div class="story-photo">
+            <img src="https://images.unsplash.com/photo-1759215524500-8834e4935603?auto=format&fit=crop&w=900&q=75" alt="Shopping on Smartphone" loading="lazy" />
+            <span class="story-tag">02 • Clean WhatsApp Orders</span>
+          </div>
+          <div class="story-body">
+            <h3>No More Messy "How Much?" Screenshots</h3>
+            <p>Customers browse your items, tap <strong>+ Add</strong> to build a cart, enter their delivery location, and tap once to send an itemized order straight to your WhatsApp DM—with quantities and exact totals already calculated.</p>
+            <ul class="story-points">
+              <li>✅ Customers see prices clearly before messaging you</li>
+              <li>✅ Orders arrive neat, complete, and ready to fulfill</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="story-card">
+          <div class="story-photo">
+            <img src="https://images.unsplash.com/photo-1758611970459-8dbe1a6b6be1?auto=format&fit=crop&w=900&q=75" alt="Happy Mobile Shopper" loading="lazy" />
+            <span class="story-tag">03 • Direct M-Pesa</span>
+          </div>
+          <div class="story-body">
+            <h3>100% Direct M-Pesa — Zero Middlemen Fees</h3>
+            <p>Unlike big marketplaces that hold your payouts for weeks or charge 10%–20% per sale, Coin Cart sends buyers straight to your own M-Pesa Till, Paybill, or Pochi la Biashara.</p>
+            <p>You keep <strong>100% of every shilling</strong> you earn, immediately.</p>
+          </div>
+        </article>
+
+        <article class="story-card flip">
+          <div class="story-photo">
+            <img src="https://images.unsplash.com/photo-1787834564376-baaeaa7e44d5?auto=format&fit=crop&w=900&q=75" alt="Social Commerce Apps" loading="lazy" />
+            <span class="story-tag">04 • Bio &amp; Status Ready</span>
+          </div>
+          <div class="story-body">
+            <h3>One Link for TikTok, Instagram &amp; WhatsApp Status</h3>
+            <p>Drop your Coin Cart link in your TikTok bio, Instagram profile, and daily WhatsApp Status updates. Instead of flooding people with 30 separate product photos, one link displays your entire live catalog.</p>
+          </div>
+        </article>
+
+        <article class="story-card">
+          <div class="story-photo">
+            <img src="https://images.unsplash.com/photo-1742766246350-4167619a9906?auto=format&fit=crop&w=900&q=75" alt="Organized Sneaker Display" loading="lazy" />
+            <span class="story-tag">05 • Fast On Mobile Data</span>
+          </div>
+          <div class="story-body">
+            <h3>Smart Photo Compression &amp; Instant Stock Updates</h3>
+            <p>Add new arrivals directly from your phone camera—Coin Cart automatically compresses photos so your shop loads super fast even on mobile data, and lets you remove sold items with one tap.</p>
+          </div>
+        </article>
+
+        <article class="story-card flip">
+          <div class="story-photo">
+            <img src="https://images.unsplash.com/photo-1761090617068-f1b3257d27ad?auto=format&fit=crop&w=900&q=75" alt="Modern Boutique Display" loading="lazy" />
+            <span class="story-tag">06 • Why Choose Coin Cart</span>
+          </div>
+          <div class="story-body">
+            <h3>Start Free Forever — Upgrade for Only KES 300/Month</h3>
+            <p>Launch your store free with up to <strong>6 products</strong>. When your catalog grows, upgrade to <strong>Coin Cart Pro</strong> for just <strong>KES 300/month</strong> to unlock unlimited products, an ad-free storefront, and a gold Verified Seller badge.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TRANSPARENT CHARGES / PRICING SECTION -->
+    <section class="pricing-section" id="pricingSection">
+      <div class="sec-head">
+        <span class="sec-kicker">Simple &amp; Transparent Charges</span>
+        <h2 class="sec-title">Start Selling Free. Upgrade Only When Your Shop Grows.</h2>
+        <p class="sec-sub">Zero commissions on your sales, zero setup charges. Pay easily via M-Pesa.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <div class="price-tier">Starter Plan</div>
+            <div class="price-amount">KES 0 <small>/ month</small></div>
+            <p class="price-desc">Perfect for new hustlers and small curated catalogs.</p>
+            <ul class="price-list">
+              <li>✅ Up to <strong id="priceFreeLimit">6</strong> active products</li>
+              <li>✅ Custom shareable shop link (`shop.html?s=...`)</li>
+              <li>✅ Direct WhatsApp cart orders &amp; M-Pesa info</li>
+              <li>✅ Auto mobile photo compression</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-outline btn-full" onclick="goToRegister()">Launch Free Shop →</button>
+        </div>
+
+        <div class="price-card pro-card">
+          <span class="pop-badge">Best Value</span>
+          <div>
+            <div class="price-tier">👑 Coin Cart Pro</div>
+            <div class="price-amount">KES <span id="priceProAmount">300</span> <small>/ month</small></div>
+            <p class="price-desc">Built for growing boutiques, sneaker plugs &amp; full-time brands.</p>
+            <ul class="price-list">
+              <li>✅ <strong>Unlimited</strong> products in your catalog</li>
+              <li>✅ Gold <strong>Verified Seller</strong> trust badge</li>
+              <li>✅ 100% <strong>Ad-Free</strong> customer storefront</li>
+              <li>✅ Priority WhatsApp &amp; email support</li>
+            </ul>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" onclick="goToRegister()">Create Shop &amp; Upgrade →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHROME DOWNLOAD / INSTALL APK SECTION -->
+    <section class="download-card">
+      <h3>📱 Download Coin Cart App for Your Device</h3>
+      <p>Install Coin Cart straight from Google Chrome onto your Android phone, tablet, or desktop for instant one-tap access to your shop manager.</p>
+      <div class="chrome-btn-wrap">
+        <button type="button" id="chromeInstallBtn" class="btn btn-chrome" onclick="handleAppInstall()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2a10 10 0 0 0-8.66 5h5.27A4.98 4.98 0 0 1 12 7h9.54A10 10 0 0 0 12 2zm-9.4 6.5A10 10 0 0 0 11 21.95l2.63-4.56A4.99 4.99 0 0 1 7 12c0-.91.24-1.76.67-2.5H2.6zm10.4 3.5a3 3 0 1 0 0 .01V12zm4.33 0A5 5 0 0 1 12 17c-.45 0-.89-.06-1.31-.17L8.06 21.4A10 10 0 0 0 22 12c0-1.06-.17-2.08-.47-3.04H14.5c1.69.67 2.83 2.31 2.83 3.04z"/>
+          </svg>
+          <span id="chromeBtnLabel">Download / Install App via Chrome</span>
+        </button>
+      </div>
+      <div class="hint" style="margin-top:10px;" id="installStatusNote">Works on Android Chrome, Desktop Chrome &amp; Edge.</div>
+    </section>
+
+    <!-- OWNER SUPPORT & CONTACT SECTION -->
+    <section class="contact-card">
+      <h3>📞 Owner Support &amp; M-Pesa Pro Activation</h3>
+      <p class="c-sub">Need help setting up your storefront or activating your Gold Verified badge? Reach out directly:</p>
+      <div class="contact-grid">
+        <div class="c-item"><span>Support Email</span><a id="cDisplayEmail" href="mailto:enockbogonko60@gmail.com">enockbogonko60@gmail.com</a></div>
+        <div class="c-item"><span>Phone / WhatsApp</span><strong id="cDisplayPhone">0745453169</strong></div>
+        <div class="c-item"><span>M-Pesa Pro Upgrade</span><strong id="cDisplayMpesa"></strong></div>
+        <div class="c-item"><span>Location</span><strong id="cDisplayLoc">Nairobi, Kenya</strong></div>
+      </div>
+    </section>
+
+    <div class="policies-bar">
+      <button type="button" class="policy-link" onclick="openPolicy('privacy')">Privacy Policy</button>
+      <button type="button" class="policy-link" onclick="openPolicy('terms')">Terms of Service</button>
+      <button type="button" class="policy-link" onclick="openPolicy('refund')">Billing &amp; Refund Policy</button>
+      <button type="button" class="policy-link" onclick="openPolicy('security')">Data Security</button>
     </div>
 
-    <section class="impact-section">
-      <div class="impact-head">
-        <span class="impact-kicker">Why Coin Cart Matters</span>
-        <h2 class="impact-title">Bringing Real Opportunity to Modern Society &amp; the Economy</h2>
-        <p class="impact-sub">A smartphone shouldn't just be for scrolling—it should be a storefront. Here is how Coin Cart empowers everyday people and strengthens local trade:</p>
-      </div>
-      <div class="impact-grid">
-        <div class="impact-card"><div class="impact-icon">🚀</div><h3>Equal Chance for Every Hustler</h3><p>Renting a physical shop or hiring web developers locks out millions of talented people. Coin Cart removes those barriers so anyone—students, artisans, and creators—can launch a credible business for free.</p></div>
-        <div class="impact-card"><div class="impact-icon">💸</div><h3>Faster Local Cash Flow</h3><p>No middlemen holding your earnings for weeks. Orders flow straight to WhatsApp and payments go directly to your M-Pesa Till or Pochi, keeping money circulating quickly in communities.</p></div>
-        <div class="impact-card"><div class="impact-icon">📱</div><h3>Turning Social Scroll into Sales</h3><p>Instead of losing buyers in messy DMs and endless "How much?" replies, sellers share one clean catalog link on TikTok, Instagram, and WhatsApp Status—boosting trust and closing more orders.</p></div>
-        <div class="impact-card"><div class="impact-icon">🌱</div><h3>Growing the Digital Economy</h3><p>By bringing informal and micro-businesses online effortlessly, Coin Cart helps small merchants reach new neighborhoods, create self-employment, and thrive in today's mobile-first economy.</p></div>
-      </div>
-    </section>
-
-    <!-- Contact & Support Info Card -->
-    <section class="contact-card">
-      <h3>📞 Contact &amp; M-Pesa Pro Support</h3>
-      <p class="c-sub">Need help setting up your shop or activating your Pro Verified badge? Reach out directly:</p>
-      <div class="contact-grid">
-        <div class="c-item"><span>Phone / WhatsApp</span><strong id="cDisplayPhone"></strong></div>
-        <div class="c-item"><span>M-Pesa Pro Upgrade</span><strong id="cDisplayMpesa"></strong></div>
-        <div class="c-item"><span>Email Support</span><strong id="cDisplayEmail"></strong></div>
-        <div class="c-item"><span>Location</span><strong id="cDisplayLoc"></strong></div>
-      </div>
-    </section>
-
-    <footer class="site-footer">&copy; 2026 <strong>Coin Cart</strong> • Built to empower independent sellers and modernize local trade.</footer>
+    <footer class="site-footer">
+      &copy; 2026 <strong>Coin Cart</strong> • Support: <a href="mailto:enockbogonko60@gmail.com" style="color:#94a3b8;">enockbogonko60@gmail.com</a> • Empowering Independent Sellers.
+    </footer>
   </div>
 
-  <!-- Floating WhatsApp Chat Button (Bottom-Right) -->
+  <!-- Floating WhatsApp Chat Button -->
   <a id="waFloatBtn" href="#" target="_blank" rel="noopener" class="wa-float" aria-label="Chat on WhatsApp">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12.03 2C6.51 2 2.04 6.47 2.04 11.99c0 1.76.46 3.48 1.33 4.99L2 22l5.15-1.35a9.95 9.95 0 0 0 4.88 1.26h.01c5.52 0 9.99-4.47 9.99-9.99C22.03 6.47 17.55 2 12.03 2zm5.81 14.17c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.13.1-1.83-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.29-5.06-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.12.65-.08.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.73-.16 1.41z"/>
     </svg>
     <span>Chat on WhatsApp</span>
   </a>
 
+  <!-- Edit Shop Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Edit Shop Settings</h3>
+        <button class="close-x" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <form onsubmit="saveShopSettings(event)">
+        <div class="field"><label>Shop Name *</label><input id="sShopName" type="text" required /></div>
+        <div class="field"><label>WhatsApp Number *</label><input id="sWa" type="tel" required /></div>
+        <div class="field"><label>M-Pesa Payment Info</label><input id="sMpesa" type="text" /></div>
+        <div class="field"><label>Location / Delivery Area</label><input id="sLoc" type="text" /></div>
+        <button type="submit" id="sSaveBtn" class="btn btn-primary btn-full">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Upgrade to Pro Modal -->
   <div class="modal-bg" id="upgradeModal">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 style="color:#fde68a; font-size:1.2rem;">👑 Upgrade to Coin Cart Pro</h3>
-        <button onclick="closeUpgrade()" style="background:#1e293b; border:none; color:#cbd5e1; width:32px; height:32px; border-radius:99px; cursor:pointer;">✕</button>
+      <div class="modal-head">
+        <h3>👑 Upgrade to Coin Cart Pro</h3>
+        <button class="close-x" onclick="closeModal('upgradeModal')">✕</button>
       </div>
-      <p style="font-size:0.88rem; color:#cbd5e1; line-height:1.5;">
-        Unlock <strong>Unlimited Products</strong>, <strong>Remove Banner Promotions</strong> from your storefront, and get a gold <strong>Verified Seller</strong> badge!
+      <p style="font-size:0.88rem; color:var(--muted); line-height:1.5;">
+        Unlock <strong>Unlimited Products</strong>, an <strong>Ad-Free Storefront</strong>, and a gold <strong>Verified Seller</strong> badge!
       </p>
       <div class="pay-box" id="payInstructions"></div>
-      <button class="btn btn-primary" onclick="sendProProof()">I Paid — Activate on WhatsApp 💬</button>
+      <button class="btn btn-primary btn-full" onclick="sendProProof()">I Paid — Activate on WhatsApp 💬</button>
+    </div>
+  </div>
+
+  <!-- Chrome Install Guide Modal -->
+  <div class="modal-bg" id="installGuideModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>📲 Install Coin Cart on Your Device</h3>
+        <button class="close-x" onclick="closeModal('installGuideModal')">✕</button>
+      </div>
+      <div class="policy-text">
+        <p>Add <strong>Coin Cart</strong> straight to your home screen or desktop via Chrome:</p>
+        <h4>On Android (Google Chrome):</h4>
+        <p>1. Tap the <strong>3 dots (⋮)</strong> at the top-right.<br/>2. Tap <strong>"Install app"</strong> or <strong>"Add to Home screen"</strong>.<br/>3. Tap <strong>Install</strong>!</p>
+        <h4>On Computer (Chrome / Edge):</h4>
+        <p>Click the <strong>Install icon (⊕)</strong> in the browser address bar.</p>
+        <h4>On iPhone (Safari):</h4>
+        <p>Tap <strong>Share (↑)</strong> → <strong>"Add to Home Screen"</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policies Modal -->
+  <div class="modal-bg" id="policyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="policyTitle">Policy</h3>
+        <button class="close-x" onclick="closeModal('policyModal')">✕</button>
+      </div>
+      <div id="policyBody" class="policy-text"></div>
     </div>
   </div>
 
   <script>
     // =========================================================
-    // YOUR CONTACT & M-PESA SETTINGS — REPLACE WITH YOUR REAL DETAILS!
+    // 1. CUSTOMIZE YOUR LOGO, SUPPORT & APK URL HERE
     // =========================================================
+    const BRAND_LOGO_URL   = ''; // Optional: paste 'icon-192.png' or logo URL
+    const APK_DOWNLOAD_URL = ''; // Optional: paste 'CoinCart.apk' if you build an APK
+
     const PRO_PRICE_KES    = 300;
-    const ADMIN_WHATSAPP   = '+254745453169'; // e.g. '254712345678' (no + sign)
-    const DISPLAY_PHONE    = '0108628511'; // how your phone shows on screen
-    const MPESA_PAY_TO     = 'Pochi / M-Pesa: 0745453169 (Enock Bogonko)';
-    const CONTACT_EMAIL    = 'enockbogonko60@gmail.com';
-    const CONTACT_LOCATION = 'Nairobi, Kenya';
     const FREE_LIMIT       = 6;
+    const ADMIN_WHATSAPP   = '254745453169';
+    const DISPLAY_PHONE    = '0745453169';
+    const MPESA_PAY_TO     = 'Pochi / M-Pesa: 0745453169 (Enock Bogonko)';
+    const SUPPORT_EMAIL    = 'enockbogonko60@gmail.com';
+    const CONTACT_LOCATION = 'Nairobi, Kenya';
 
-    // Fill Contact Card & Floating WhatsApp Button automatically
+    if (BRAND_LOGO_URL) {
+      document.getElementById('brandLogoBox').innerHTML = `<img src="${BRAND_LOGO_URL}" alt="Coin Cart Logo" />`;
+    }
+
     document.getElementById('cDisplayPhone').textContent = DISPLAY_PHONE;
-    document.getElementById('cDisplayMpesa').textContent = MPESA_PAY_TO + ` (KES ${PRO_PRICE_KES})`;
-    document.getElementById('cDisplayEmail').textContent = CONTACT_EMAIL;
+    document.getElementById('cDisplayMpesa').textContent = `${MPESA_PAY_TO} (KES ${PRO_PRICE_KES}/mo)`;
     document.getElementById('cDisplayLoc').textContent   = CONTACT_LOCATION;
+    const emailEl = document.getElementById('cDisplayEmail');
+    emailEl.textContent = SUPPORT_EMAIL;
+    emailEl.href = `mailto:${SUPPORT_EMAIL}`;
     document.getElementById('waFloatBtn').href =
-      `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('Hello Coin Cart! I need help with setting up or upgrading my shop.')}`;
+      `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent('Hello Coin Cart! I need help setting up or upgrading my shop.')}`;
 
-    // Particles
-    const cvs = document.getElementById('coinCanvas'), cctx = cvs.getContext('2d');
-    let dots = [];
-    function resizeCvs() { cvs.width = window.innerWidth; cvs.height = window.innerHeight; }
-    window.addEventListener('resize', resizeCvs); resizeCvs();
-    for (let i = 0; i < 24; i++) dots.push({ x: Math.random()*cvs.width, y: Math.random()*cvs.height, r: 1.5+Math.random()*3.2, vy: 0.25+Math.random()*0.55, vx: (Math.random()-0.5)*0.3, gold: Math.random()>0.4, alpha: 0.15+Math.random()*0.4 });
-    (function anim() {
-      cctx.clearRect(0,0,cvs.width,cvs.height);
-      for (const d of dots) {
-        d.y -= d.vy; d.x += d.vx;
-        if (d.y < -10) { d.y = cvs.height+10; d.x = Math.random()*cvs.width; }
-        cctx.beginPath(); cctx.arc(d.x,d.y,d.r,0,Math.PI*2);
-        cctx.fillStyle = d.gold ? `rgba(251,191,36,${d.alpha})` : `rgba(52,211,153,${d.alpha})`;
-        cctx.fill();
-      }
-      requestAnimationFrame(anim);
+    document.getElementById('priceFreeLimit').textContent = FREE_LIMIT;
+    document.getElementById('priceProAmount').textContent = PRO_PRICE_KES.toLocaleString();
+
+    function goToRegister() {
+      showTab('create');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.getElementById('cName').focus();
+    }
+
+    // Background Slideshow
+    (function startSlideshow() {
+      const slides = document.querySelectorAll('#bgSlideshow .bg-slide');
+      if (slides.length < 2) return;
+      let idx = 0;
+      setInterval(() => {
+        slides[idx].classList.remove('active');
+        idx = (idx + 1) % slides.length;
+        slides[idx].classList.add('active');
+      }, 6000);
     })();
 
+    // Chrome PWA Install / APK Download
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('chromeBtnLabel').textContent = 'Install Coin Cart App Now (Chrome)';
+      document.getElementById('installStatusNote').textContent = 'Ready to install directly to your home screen!';
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    async function handleAppInstall() {
+      if (APK_DOWNLOAD_URL) {
+        const a = document.createElement('a');
+        a.href = APK_DOWNLOAD_URL;
+        a.download = 'CoinCart.apk';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          document.getElementById('installStatusNote').textContent = 'Coin Cart installed! Check your home screen or app drawer.';
+        }
+      } else {
+        openModal('installGuideModal');
+      }
+    }
+
+    // Policies
+    const POLICIES = {
+      privacy: {
+        title: 'Privacy Policy',
+        html: `<p><strong>Effective Date:</strong> December 2026</p><p>Coin Cart respects the privacy of shop owners and their shoppers.</p><h4>1. Information Stored</h4><p>We store the shop name, WhatsApp number, M-Pesa payment info, and product listings you voluntarily publish to your storefront.</p><h4>2. Direct Orders</h4><p>Customer cart orders go straight to the seller's WhatsApp. Coin Cart never sells your business or customer details.</p><h4>3. Removal Requests</h4><p>Email <strong>${SUPPORT_EMAIL}</strong> anytime to remove your shop data.</p>`
+      },
+      terms: {
+        title: 'Terms of Service',
+        html: `<p>By launching a shop on Coin Cart, you agree to these terms:</p><h4>1. Seller Responsibility</h4><p>Shop owners are solely responsible for product accuracy, pricing, quality, and delivery to buyers.</p><h4>2. Free &amp; Pro Plans</h4><p>Starter shops allow up to ${FREE_LIMIT} products. Pro shops (KES ${PRO_PRICE_KES}/month) unlock unlimited products and Verified Seller status.</p><h4>3. Prohibited Items</h4><p>Illegal or counterfeit goods are strictly prohibited and may be removed. Contact: <strong>${SUPPORT_EMAIL}</strong>.</p>`
+      },
+      refund: {
+        title: 'Billing & Refund Policy',
+        html: `<h4>1. M-Pesa Activation</h4><p>Coin Cart Pro (KES ${PRO_PRICE_KES}/month) is activated promptly once you share your M-Pesa confirmation on WhatsApp.</p><h4>2. Refunds</h4><p>Cancel renewal anytime with no penalty. For accidental duplicate payments within 48 hours, email <strong>${SUPPORT_EMAIL}</strong> with your M-Pesa code.</p>`
+      },
+      security: {
+        title: 'Data Security Policy',
+        html: `<h4>1. Encrypted Hosting</h4><p>Coin Cart operates over HTTPS backed by Supabase cloud infrastructure.</p><h4>2. Account Safety</h4><p>Choose a strong Edit PIN and keep it private. Report any suspicious activity to <strong>${SUPPORT_EMAIL}</strong>.</p>`
+      }
+    };
+
+    function openPolicy(key) {
+      const p = POLICIES[key];
+      if (!p) return;
+      document.getElementById('policyTitle').textContent = p.title;
+      document.getElementById('policyBody').innerHTML = p.html;
+      openModal('policyModal');
+    }
+
+    // Supabase (Your Coin Cart Project)
     const SUPABASE_URL = 'https://awbyrctkoaxqextguclo.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_32rO3wifqW3L3rRVmkcBUg_tZQXPWVR';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -407,43 +743,64 @@
     let currentShop = null;
     let currentProductCount = 0;
 
-    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-    function normalizeWa(raw) { const d = raw.replace(/\D/g, ''); if (d.startsWith('0') && d.length === 10) return '254'+d.slice(1); if ((d.startsWith('7')||d.startsWith('1')) && d.length === 9) return '254'+d; return d; }
+    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function normalizeWa(raw) {
+      const d = String(raw || '').replace(/\D/g, '');
+      if (d.startsWith('0') && d.length === 10) return '254' + d.slice(1);
+      if ((d.startsWith('7') || d.startsWith('1')) && d.length === 9) return '254' + d;
+      return d;
+    }
     function cleanSlug(str) { return str.toLowerCase().trim().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''); }
     function autoSlug() { document.getElementById('cSlug').value = cleanSlug(document.getElementById('cName').value); }
+    function showMsg(type, text) {
+      const el = document.getElementById('globalMsg');
+      el.className = `msg ${type}`;
+      el.textContent = text;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (type === 'ok') setTimeout(() => { el.className = 'msg'; }, 4000);
+    }
+    function clearMsg() { document.getElementById('globalMsg').className = 'msg'; }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
     function showTab(t) {
-      document.getElementById('authMsg').className = 'msg';
+      clearMsg();
       document.getElementById('tabCreate').classList.toggle('active', t === 'create');
       document.getElementById('tabLogin').classList.toggle('active', t === 'login');
       document.getElementById('createForm').classList.toggle('hidden', t !== 'create');
       document.getElementById('loginForm').classList.toggle('hidden', t !== 'login');
     }
-    function setMsg(id, type, text) { const el = document.getElementById(id); el.className = 'msg ' + type; el.textContent = text; }
 
     async function createShop(e) {
       e.preventDefault();
+      clearMsg();
       const btn = document.getElementById('cBtn');
       const slug = cleanSlug(document.getElementById('cSlug').value);
       const wa = normalizeWa(document.getElementById('cWa').value);
-      if (!slug || wa.length < 10) return setMsg('authMsg', 'err', 'Please enter a valid Shop Link ID and WhatsApp number.');
+      if (!slug || wa.length < 10) return showMsg('err', 'Please enter a valid Shop Link ID and WhatsApp number.');
 
       btn.disabled = true; btn.textContent = 'Launching Shop...';
       const { data, error } = await sb.from('shops').insert([{
-        slug, shop_name: document.getElementById('cName').value.trim(),
-        whatsapp: wa, mpesa_info: document.getElementById('cMpesa').value.trim(),
-        location: document.getElementById('cLoc').value.trim(), edit_pin: document.getElementById('cPin').value.trim()
+        slug,
+        shop_name: document.getElementById('cName').value.trim(),
+        whatsapp: wa,
+        mpesa_info: document.getElementById('cMpesa').value.trim(),
+        location: document.getElementById('cLoc').value.trim(),
+        edit_pin: document.getElementById('cPin').value.trim()
       }]).select().single();
       btn.disabled = false; btn.textContent = 'Launch My Coin Cart Shop →';
 
       if (error) {
-        if (error.code === '23505') return setMsg('authMsg', 'err', 'That Shop Link ID is already taken. Try another one!');
-        return setMsg('authMsg', 'err', 'Error: ' + error.message);
+        if (error.code === '23505') return showMsg('err', 'That Shop Link ID is already taken. Try another one!');
+        return showMsg('err', 'Error: ' + error.message);
       }
       openManager(data);
+      showMsg('ok', 'Shop launched! Add your first product below.');
     }
 
     async function loginShop(e) {
       e.preventDefault();
+      clearMsg();
       const btn = document.getElementById('lBtn');
       const slug = cleanSlug(document.getElementById('lSlug').value);
       const pin = document.getElementById('lPin').value.trim();
@@ -452,9 +809,9 @@
       const { data, error } = await sb.from('shops').select('*').eq('slug', slug).maybeSingle();
       btn.disabled = false; btn.textContent = 'Open Shop Manager';
 
-      if (error) return setMsg('authMsg', 'err', error.message);
-      if (!data) return setMsg('authMsg', 'err', 'Shop not found.');
-      if (data.edit_pin !== pin) return setMsg('authMsg', 'err', 'Incorrect PIN.');
+      if (error) return showMsg('err', error.message);
+      if (!data) return showMsg('err', 'Shop not found.');
+      if (data.edit_pin !== pin) return showMsg('err', 'Incorrect PIN.');
       openManager(data);
     }
 
@@ -463,7 +820,10 @@
       localStorage.setItem('coincart_shop', JSON.stringify({ slug: shop.slug, pin: shop.edit_pin }));
       document.getElementById('authSection').classList.add('hidden');
       document.getElementById('managerSection').classList.remove('hidden');
+      document.getElementById('topNavActions').classList.remove('hidden');
+
       document.getElementById('mShopTitle').textContent = shop.shop_name;
+      document.getElementById('mShopSub').textContent = `ID: ${shop.slug}` + (shop.location ? ` • ${shop.location}` : '');
 
       const base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
       const url = `${base}shop.html?s=${encodeURIComponent(shop.slug)}`;
@@ -477,14 +837,43 @@
       const el = document.getElementById('planBanner');
       if (currentShop.plan === 'pro') {
         el.className = 'plan-banner pro';
-        el.innerHTML = `<span style="color:#fde68a;font-weight:800;">👑 Verified Pro Plan — Unlimited Products &amp; Ad-Free</span>`;
+        el.innerHTML = `<span style="color:#fde68a; font-weight:800;">👑 Verified Pro Plan — Unlimited Products &amp; Ad-Free</span>`;
       } else {
         el.className = 'plan-banner';
         el.innerHTML = `
           <span>Free Plan: <strong>${currentProductCount} / ${FREE_LIMIT}</strong> products</span>
-          <button class="upgrade-mini-btn" onclick="openUpgrade()">Upgrade Pro • KES ${PRO_PRICE_KES}</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openUpgrade()">Upgrade Pro • KES ${PRO_PRICE_KES}</button>
         `;
       }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('sShopName').value = currentShop.shop_name || '';
+      document.getElementById('sWa').value = currentShop.whatsapp || '';
+      document.getElementById('sMpesa').value = currentShop.mpesa_info || '';
+      document.getElementById('sLoc').value = currentShop.location || '';
+      openModal('settingsModal');
+    }
+
+    async function saveShopSettings(e) {
+      e.preventDefault();
+      const btn = document.getElementById('sSaveBtn');
+      const updates = {
+        shop_name: document.getElementById('sShopName').value.trim(),
+        whatsapp: normalizeWa(document.getElementById('sWa').value),
+        mpesa_info: document.getElementById('sMpesa').value.trim(),
+        location: document.getElementById('sLoc').value.trim()
+      };
+      btn.disabled = true; btn.textContent = 'Saving...';
+      const { data, error } = await sb.from('shops').update(updates).eq('slug', currentShop.slug).select().single();
+      btn.disabled = false; btn.textContent = 'Save Changes';
+      if (error) return alert('Error: ' + error.message);
+
+      currentShop = data;
+      document.getElementById('mShopTitle').textContent = data.shop_name;
+      document.getElementById('mShopSub').textContent = `ID: ${data.slug}` + (data.location ? ` • ${data.location}` : '');
+      closeModal('settingsModal');
+      showMsg('ok', 'Shop details updated.');
     }
 
     function openUpgrade() {
@@ -492,11 +881,11 @@
         <strong>1. Pay KES ${PRO_PRICE_KES} via M-Pesa:</strong><br/>
         <span style="color:#34d399; font-weight:800;">${esc(MPESA_PAY_TO)}</span><br/><br/>
         <strong>2. Shop ID:</strong> <code style="color:#fde68a;">${esc(currentShop.slug)}</code><br/>
-        <strong>3. Tap below</strong> to send your M-Pesa confirmation message on WhatsApp—your shop upgrades immediately!
+        <strong>3. Tap below</strong> to send your M-Pesa confirmation on WhatsApp—your shop upgrades immediately!
       `;
-      document.getElementById('upgradeModal').classList.add('open');
+      openModal('upgradeModal');
     }
-    function closeUpgrade() { document.getElementById('upgradeModal').classList.remove('open'); }
+
     function sendProProof() {
       const msg = `Hello Coin Cart Admin! I just paid KES ${PRO_PRICE_KES} to upgrade my shop to PRO.\n\nShop Name: ${currentShop.shop_name}\nShop ID: ${currentShop.slug}`;
       window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
@@ -506,12 +895,16 @@
       currentShop = null;
       localStorage.removeItem('coincart_shop');
       document.getElementById('managerSection').classList.add('hidden');
+      document.getElementById('topNavActions').classList.add('hidden');
       document.getElementById('authSection').classList.remove('hidden');
+      clearMsg();
     }
 
     function copyShopLink() {
-      navigator.clipboard.writeText(document.getElementById('liveUrl').textContent)
-        .then(() => setMsg('mgrMsg', 'ok', 'Coin Cart link copied! Share it on WhatsApp or TikTok.'));
+      const url = document.getElementById('liveUrl').textContent;
+      navigator.clipboard.writeText(url)
+        .then(() => showMsg('ok', 'Coin Cart link copied! Share it on WhatsApp or TikTok.'))
+        .catch(() => prompt('Copy your Coin Cart link:', url));
     }
 
     function compressImage(file) {
@@ -520,8 +913,8 @@
         img.onload = () => {
           URL.revokeObjectURL(url);
           const max = 800; let w = img.width, h = img.height;
-          if (w > h && w > max) { h = Math.round(h*max/w); w = max; }
-          else if (h >= w && h > max) { w = Math.round(w*max/h); h = max; }
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
           const c = document.createElement('canvas'); c.width = w; c.height = h;
           c.getContext('2d').drawImage(img, 0, 0, w, h);
           c.toBlob(b => b ? resolve(b) : reject(new Error('Compression failed')), 'image/jpeg', 0.78);
@@ -542,7 +935,7 @@
       const file = document.getElementById('pImg').files[0];
 
       btn.disabled = true; btn.textContent = 'Saving product...';
-      document.getElementById('mgrMsg').className = 'msg';
+      clearMsg();
 
       let imageUrl = null;
       if (file) {
@@ -554,29 +947,29 @@
           imageUrl = sb.storage.from('product-images').getPublicUrl(path).data.publicUrl;
         } catch (err) {
           btn.disabled = false; btn.textContent = '+ Add Product to Shop';
-          return setMsg('mgrMsg', 'err', 'Photo upload failed: ' + err.message);
+          return showMsg('err', 'Photo upload failed: ' + err.message);
         }
       }
 
       const { error } = await sb.from('products').insert([{ shop_slug: currentShop.slug, name, price, image_url: imageUrl }]);
       btn.disabled = false; btn.textContent = '+ Add Product to Shop';
-      if (error) return setMsg('mgrMsg', 'err', error.message);
+      if (error) return showMsg('err', error.message);
 
       document.getElementById('prodForm').reset();
-      setMsg('mgrMsg', 'ok', 'Product added to Coin Cart!');
+      showMsg('ok', 'Product added to Coin Cart!');
       loadProducts();
     }
 
     async function loadProducts() {
       const list = document.getElementById('prodList');
-      list.innerHTML = '<p style="color:#94a3b8;font-size:0.86rem;">Loading products...</p>';
+      list.innerHTML = '<p style="color:var(--soft);font-size:0.86rem;">Loading products...</p>';
       const { data, error } = await sb.from('products').select('*').eq('shop_slug', currentShop.slug).order('created_at', { ascending: false });
       if (error) return list.innerHTML = `<p style="color:#fca5a5;">${esc(error.message)}</p>`;
 
       currentProductCount = data.length;
       renderPlanBanner();
 
-      if (!data.length) return list.innerHTML = '<p style="color:#94a3b8;font-size:0.86rem;text-align:center;">No products yet. Add your first item above!</p>';
+      if (!data.length) return list.innerHTML = '<p style="color:var(--soft);font-size:0.86rem;text-align:center;">No products yet. Add your first item above!</p>';
       list.innerHTML = data.map(p => `
         <div class="prod-item">
           ${p.image_url ? `<img src="${esc(p.image_url)}" class="prod-thumb" alt="">` : `<div class="prod-thumb">📦</div>`}
@@ -584,12 +977,13 @@
             <div class="prod-name">${esc(p.name)}</div>
             <div class="prod-price">KES ${Number(p.price).toLocaleString()}</div>
           </div>
-          <button class="del-btn" onclick="delProduct('${p.id}')">Delete</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="delProduct('${p.id}')">Delete</button>
         </div>
       `).join('');
     }
 
     async function delProduct(id) {
+      if (!confirm('Delete this product?')) return;
       await sb.from('products').delete().eq('id', id);
       loadProducts();
     }
