@@ -13,6 +13,7 @@
     .card { background: #111827; border: 1px solid #1e293b; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
     input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #070b14; color: #fff; margin-bottom: 12px; font-size: 0.95rem; }
     button { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; cursor: pointer; font-size: 0.86rem; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-gold { background: linear-gradient(135deg, #f59e0b, #10b981); color: #070b14; width: 100%; padding: 12px; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     .stat { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; text-align: center; }
@@ -26,6 +27,7 @@
     .btn-wa { background: #16a34a; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 9px; font-size: 0.8rem; font-weight: 700; }
     .btn-pro { background: #f59e0b; color: #070b14; }
     .btn-free { background: #334155; color: #e2e8f0; }
+    .err { color: #f87171; font-size: 0.85rem; margin-bottom: 10px; display: none; }
     .hidden { display: none; }
   </style>
 </head>
@@ -34,8 +36,9 @@
     <h1>🪙 Coin Cart Admin Dashboard</h1>
 
     <div id="loginBox" class="card">
-      <input id="MINISTAR" type="password" placeholder="Enter your Admin Password" />
-      <button class="btn-gold" onclick="unlockAdmin()">Unlock Dashboard</button>
+      <div id="loginErr" class="err"></div>
+      <input id="adminPass" type="password" placeholder="Enter your Admin Password" />
+      <button id="unlockBtn" class="btn-gold" onclick="unlockAdmin()">Unlock Dashboard</button>
     </div>
 
     <div id="dash" class="hidden">
@@ -51,9 +54,52 @@
 
     let secret = '';
 
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('adminPass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlockAdmin();
+    });
+
     async function unlockAdmin() {
+      const errBox = document.getElementById('loginErr');
+      const btn = document.getElementById('unlockBtn');
+      errBox.style.display = 'none';
+
       secret = document.getElementById('adminPass').value.trim();
-      if (!secret) return alert('Enter password');
+      if (!secret) {
+        errBox.textContent = 'Please enter your admin password.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+
+      const { data: isValid, error } = await sb.rpc('admin_verify', { admin_secret: secret });
+
+      btn.disabled = false;
+      btn.textContent = 'Unlock Dashboard';
+
+      if (error) {
+        errBox.textContent = 'Error: ' + error.message;
+        errBox.style.display = 'block';
+        return;
+      }
+
+      if (!isValid) {
+        secret = '';
+        errBox.textContent = 'Wrong admin password.';
+        errBox.style.display = 'block';
+        return;
+      }
+
       document.getElementById('loginBox').classList.add('hidden');
       document.getElementById('dash').classList.remove('hidden');
       loadAll();
@@ -76,17 +122,17 @@
       document.getElementById('shopList').innerHTML = (shops || []).map(s => `
         <div class="shop-row">
           <div>
-            <strong>${s.shop_name}</strong>
-            <span class="badge ${s.plan === 'pro' ? 'pro' : 'free'}">${s.plan.toUpperCase()}</span>
+            <strong>${esc(s.shop_name)}</strong>
+            <span class="badge ${s.plan === 'pro' ? 'pro' : 'free'}">${esc((s.plan || 'free').toUpperCase())}</span>
             <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">
-              ID: <code>${s.slug}</code> • ${counts[s.slug] || 0} products • <a href="shop.html?s=${encodeURIComponent(s.slug)}" target="_blank" style="color:#34d399;">View Shop</a>
+              ID: <code>${esc(s.slug)}</code> • ${counts[s.slug] || 0} products • <a href="shop.html?s=${encodeURIComponent(s.slug)}" target="_blank" style="color:#34d399;">View Shop</a>
             </div>
           </div>
           <div class="actions">
-            <a class="btn-wa" href="https://wa.me/${s.whatsapp}" target="_blank">WhatsApp Seller</a>
+            <a class="btn-wa" href="https://wa.me/${encodeURIComponent(s.whatsapp)}" target="_blank">WhatsApp Seller</a>
             ${s.plan === 'pro'
-              ? `<button class="btn-free" onclick="setPlan('${s.slug}', 'free')">Set Free</button>`
-              : `<button class="btn-pro" onclick="setPlan('${s.slug}', 'pro')">Upgrade to Pro</button>`}
+              ? `<button class="btn-free" onclick="setPlan('${esc(s.slug)}', 'free')">Set Free</button>`
+              : `<button class="btn-pro" onclick="setPlan('${esc(s.slug)}', 'pro')">Upgrade to Pro</button>`}
           </div>
         </div>
       `).join('');
