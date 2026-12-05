@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /YOUR-REPO-NAME/admin.html
+Sitemap: https://kenyancoin.github.io/YOUR-REPO-NAME/sitemap.xml
